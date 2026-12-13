@@ -212,6 +212,7 @@
 
   let sheetReturnFocus = null;
   let actionReturnFocus = null;
+  let sheetInputFocused = false;
   const IS_COARSE = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
   function syncViewportHeight() {
@@ -220,7 +221,8 @@
     const top = vv ? vv.offsetTop : 0;
     document.documentElement.style.setProperty('--vvh', `${Math.round(h)}px`);
     document.documentElement.style.setProperty('--vv-top', `${Math.round(top)}px`);
-    const kbOpen = Boolean(vv && window.innerHeight - vv.height > 120);
+    const vvShrank = Boolean(vv && window.innerHeight - vv.height > 120);
+    const kbOpen = vvShrank || (IS_COARSE() && sheetInputFocused);
     document.body.classList.toggle('kb-open', kbOpen);
     const sbg = $('#sheet-bg');
     if (sbg) sbg.classList.toggle('kb-open', kbOpen);
@@ -243,29 +245,49 @@
 
   function openSheet(title, rightHtml, bodyHtml, onBind) {
     sheetReturnFocus = document.activeElement;
+    sheetInputFocused = false;
     $('#sheet-title').textContent = title;
     $('#sheet-right').innerHTML = rightHtml || '';
     const body = $('#sheet-body');
     body.innerHTML = bodyHtml;
+    const sbg = $('#sheet-bg');
+    const hasInput = Boolean(body.querySelector('input, select, textarea'));
+    sbg.classList.toggle('has-input', hasInput);
     syncViewportHeight();
-    $('#sheet-bg').hidden = false;
+    sbg.hidden = false;
     syncBodyLock();
     if (onBind) onBind(body, $('#sheet-right'));
-    // On touch phones, avoid slamming the keyboard up before the user sees the sheet; keep desktop instant-focus
+    // On touch phones (incl. Android/WhatsApp WebView), keep sheet top-anchored above any soft keyboard
     if (IS_COARSE()) {
       const card = $('#sheet-card');
       card.setAttribute('tabindex', '-1');
       card.focus({ preventScroll: true });
-      $$('input, select', body).forEach(inp => inp.addEventListener('focus', () => {
-        setTimeout(() => { syncViewportHeight(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 140);
-      }));
+      $$('input, select, textarea', body).forEach(inp => {
+        inp.addEventListener('focus', () => {
+          sheetInputFocused = true;
+          syncViewportHeight();
+          setTimeout(() => { syncViewportHeight(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 120);
+        });
+        inp.addEventListener('blur', () => {
+          setTimeout(() => {
+            const ae = document.activeElement;
+            sheetInputFocused = Boolean(ae && body.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName));
+            syncViewportHeight();
+          }, 160);
+        });
+      });
     } else {
       const f = body.querySelector('input, select') || $('#sheet-cancel');
       if (f) f.focus();
     }
   }
   function closeSheet() {
-    $('#sheet-bg').hidden = true; $('#sheet-body').innerHTML = ''; $('#sheet-right').innerHTML = '';
+    sheetInputFocused = false;
+    const sbg = $('#sheet-bg');
+    sbg.hidden = true;
+    sbg.classList.remove('has-input', 'kb-open');
+    $('#sheet-body').innerHTML = ''; $('#sheet-right').innerHTML = '';
+    syncViewportHeight();
     syncBodyLock();
     if (sheetReturnFocus && typeof sheetReturnFocus.focus === 'function' && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
     sheetReturnFocus = null;
