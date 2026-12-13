@@ -62,7 +62,7 @@ public class PocketWalletApp extends Application {
 
         this.context = new AppContext(store, persistence, toast);
 
-        primaryStage.setTitle("PocketWallet - The Vault");
+        primaryStage.setTitle("PocketWallet - Parent-Funded Student Wallet");
         primaryStage.setMinWidth(1000);
         primaryStage.setMinHeight(660);
         primaryStage.setOnCloseRequest(event -> context.shutdown());

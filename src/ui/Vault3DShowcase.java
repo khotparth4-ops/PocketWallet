@@ -138,7 +138,7 @@ public final class Vault3DShowcase {
         host.setPrefSize(size, size);
         host.setMaxSize(size, size);
         host.setStyle("-fx-cursor: hand;");
-        Tooltip.install(host, new Tooltip("Interactive 3D Pocket Vault Emblem - hover or click to spin"));
+        Tooltip.install(host, new Tooltip("Interactive 3D PocketWallet Emblem - hover or click to spin"));
 
         final double[] targetX = {-16.0};
         final double[] targetY = {18.0};
@@ -206,7 +206,7 @@ public final class Vault3DShowcase {
         record TileSpec(String title, String caption, String svgPath, String colorHex) {}
 
         List<TileSpec> specs = List.of(
-                new TileSpec("Reserve Vault", "Parent-funded reserve vault with live family balances.",
+                new TileSpec("PocketWallet", "Parent-funded PocketWallet with live family balances.",
                         "M4 6h16v12H4z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "#dfc088"),
                 new TileSpec("Instant Pay", "PIN-authorized payments for shops, UPI, mobile, and bank.",
                         "M7 17L17 7 M9 7h8v8", "#2ed194"),
@@ -269,7 +269,7 @@ public final class Vault3DShowcase {
                 pop.setToY(1.07);
                 pop.setInterpolator(SPRING_EASE);
                 RotateTransition glyphKick = new RotateTransition(Duration.millis(260), glyph);
-                glyphKick.setToAngle(sp.title().equals("Reserve Vault") ? 45 : 8);
+                glyphKick.setToAngle(sp.title().equals("PocketWallet") ? 45 : 8);
                 glyphKick.setInterpolator(SPRING_EASE);
                 new ParallelTransition(lift, pop, glyphKick).play();
             });

@@ -387,7 +387,7 @@
     const st = S.state;
     if (st.user.role === 'PARENT') {
       return [
-        { id: 'wallet', label: 'Vault', icon: ICON.wallet },
+        { id: 'wallet', label: 'Wallet', icon: ICON.wallet },
         { id: 'family', label: 'Family', icon: ICON.family },
         { id: 'requests', label: 'Requests', icon: ICON.requests, badge: st.pendingRequests.length },
         { id: 'activity', label: 'Activity', icon: ICON.activity },
@@ -395,7 +395,7 @@
       ];
     }
     return [
-      { id: 'wallet', label: 'Vault', icon: ICON.wallet },
+      { id: 'wallet', label: 'Wallet', icon: ICON.wallet },
       { id: 'pay', label: 'Pay', icon: ICON.pay },
       { id: 'jars', label: 'Jars', icon: ICON.jars, badge: st.savingsJars.length },
       { id: 'activity', label: 'Activity', icon: ICON.activity },
@@ -501,15 +501,15 @@
             <div class="pw-pass-flipper" id="pw-pass-flip">
               <section class="ios-pass" id="pw-pass-card">
                 ${PASS_ART}
-                <div class="ios-pass-top"><span class="ios-pass-brand">POCKET VAULT · PARENT</span><button type="button" class="pw-flip-pill" data-flip="pw-pass-flip" aria-label="Flip vault card for details">Details</button></div>
+                <div class="ios-pass-top"><span class="ios-pass-brand">POCKETWALLET · PARENT</span><button type="button" class="pw-flip-pill" data-flip="pw-pass-flip" aria-label="Flip wallet card for details">Details</button></div>
                 <div>
                   <div class="ios-pass-bal num" id="pw-pass-bal">${PW.formatMoney(u.balancePaise)}</div>
                   <div class="ios-pass-meta"><span>${E(u.name)}</span><span>Children hold ${PW.formatMoney(kidsHold)}</span></div>
                 </div>
               </section>
-              <section class="ios-pass ios-pass-back" aria-label="Parent vault details">
+              <section class="ios-pass ios-pass-back" aria-label="Parent wallet details">
                 ${PASS_ART}
-                <div class="ios-pass-top"><span class="ios-pass-brand">VAULT CREDENTIALS</span><button type="button" class="pw-flip-pill" data-flip="pw-pass-flip" aria-label="Flip back to balance">Balance</button></div>
+                <div class="ios-pass-top"><span class="ios-pass-brand">WALLET DETAILS</span><button type="button" class="pw-flip-pill" data-flip="pw-pass-flip" aria-label="Flip back to balance">Balance</button></div>
                 <div>
                   <div class="mono" style="font-size:1.05rem;font-weight:700;color:var(--pass-ink)">${E(u.walletId)}</div>
                   <div class="ios-pass-meta" style="margin-top:10px"><span>Mobile ${E(u.mobile)}</span><span>${st.children.length} linked child(ren)</span></div>
@@ -803,15 +803,15 @@
             <div class="pw-pass-flipper" id="sw-pass-flip">
               <section class="ios-pass" id="sw-pass-card">
                 ${PASS_ART}
-                <div class="ios-pass-top"><span class="ios-pass-brand">POCKET VAULT · STUDENT</span><button type="button" class="pw-flip-pill" data-flip="sw-pass-flip" aria-label="Flip vault card for details">Details</button></div>
+                <div class="ios-pass-top"><span class="ios-pass-brand">POCKETWALLET · STUDENT</span><button type="button" class="pw-flip-pill" data-flip="sw-pass-flip" aria-label="Flip wallet card for details">Details</button></div>
                 <div>
                   <div class="ios-pass-bal num" id="sw-pass-bal">${PW.formatMoney(u.balancePaise)}</div>
                   <div class="ios-pass-meta"><span>Free ${PW.formatMoney(u.freeBalancePaise)}</span><span>In Jars ${PW.formatMoney(st.totalSavedInJars)}</span></div>
                 </div>
               </section>
-              <section class="ios-pass ios-pass-back" aria-label="Student vault details">
+              <section class="ios-pass ios-pass-back" aria-label="Student wallet details">
                 ${PASS_ART}
-                <div class="ios-pass-top"><span class="ios-pass-brand">VAULT CREDENTIALS</span><button type="button" class="pw-flip-pill" data-flip="sw-pass-flip" aria-label="Flip back to balance">Balance</button></div>
+                <div class="ios-pass-top"><span class="ios-pass-brand">WALLET DETAILS</span><button type="button" class="pw-flip-pill" data-flip="sw-pass-flip" aria-label="Flip back to balance">Balance</button></div>
                 <div>
                   <div class="mono" style="font-size:1.05rem;font-weight:700;color:var(--pass-ink)">${E(u.walletId)}</div>
                   <div class="ios-pass-meta" style="margin-top:10px"><span>Parent: ${E(st.parentName || 'Linked')}</span><span>Mobile ${E(u.mobile)}</span></div>

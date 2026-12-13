@@ -70,7 +70,7 @@ public class LoginView {
         brandTarget = new Label("PocketWallet");
         brandTarget.getStyleClass().add("login-brand");
 
-        Label subtitle = new Label("Parent-funded reserve vault with live family balances.");
+        Label subtitle = new Label("Parent-funded PocketWallet with live family balances.");
         subtitle.getStyleClass().add("login-subtitle");
         subtitle.setWrapText(true);
         subtitle.setMinHeight(38);
@@ -98,7 +98,7 @@ public class LoginView {
         rightCol.setPadding(new Insets(24, 36, 36, 36));
         HBox.setHgrow(rightCol, Priority.ALWAYS);
 
-        Button backLandingBtn = new Button("\u2039 Vault Home");
+        Button backLandingBtn = new Button("\u2039 Home");
         backLandingBtn.getStyleClass().add("vault-flip-btn");
         backLandingBtn.setOnAction(e -> app.showLandingAnimated());
 

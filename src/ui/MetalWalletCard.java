@@ -93,7 +93,7 @@ public final class MetalWalletCard {
         Label eyeLbl = new Label(eyebrowText);
         eyeLbl.getStyleClass().add("hero-eyebrow");
 
-        Button toBackBtn = new Button("Vault Details \u21BB");
+        Button toBackBtn = new Button("Card Details \u21BB");
         toBackBtn.getStyleClass().add("vault-flip-btn");
 
         Region topSpacer = new Region();
@@ -125,7 +125,7 @@ public final class MetalWalletCard {
         backFace.setVisible(false);
         backFace.setManaged(false);
 
-        Label bEye = new Label(backEyebrow != null && !backEyebrow.isBlank() ? backEyebrow : "VAULT CREDENTIALS");
+        Label bEye = new Label(backEyebrow != null && !backEyebrow.isBlank() ? backEyebrow : "WALLET CREDENTIALS");
         bEye.getStyleClass().add("hero-eyebrow");
 
         Button toFrontBtn = new Button("Back to Balance \u21BA");
@@ -136,14 +136,14 @@ public final class MetalWalletCard {
         HBox backTop = new HBox(8, bEye, backSpacer, toFrontBtn);
         backTop.setAlignment(Pos.CENTER_LEFT);
 
-        String serial = owner != null ? owner.getUserId() + "  ·  " + owner.getMobile() : "VAULT-ID";
+        String serial = owner != null ? owner.getUserId() + "  ·  " + owner.getMobile() : "WALLET-ID";
         Label bHead = new Label(backHeadline != null && !backHeadline.isBlank() ? backHeadline : serial);
         bHead.getStyleClass().add("hero-amount");
         bHead.setStyle("-fx-font-size: 22px;");
 
         Label bDetail = new Label(backDetail != null && !backDetail.isBlank()
                 ? backDetail
-                : "Vault Holder: " + (owner != null ? owner.getName() : "Member") + "  ·  " + serial);
+                : "Wallet Holder: " + (owner != null ? owner.getName() : "Member") + "  ·  " + serial);
         bDetail.getStyleClass().add("hero-sub");
         bDetail.setWrapText(true);
 

@@ -93,7 +93,7 @@ public class VaultLandingView {
         HBox.setHgrow(navSpacer, Priority.ALWAYS);
 
         Node themeSwitch = UiMotion.themeToggleSwitch();
-        Button openBtn = new Button("Open Vault  \u2192");
+        Button openBtn = new Button("Open Wallet  \u2192");
         openBtn.getStyleClass().add("primary-btn");
         openBtn.setStyle("-fx-padding: 7 16 7 16; -fx-font-size: 12.5px;");
         UiMotion.addPressBounce(openBtn);
@@ -107,7 +107,7 @@ public class VaultLandingView {
 
         // ---- LEFT HERO COPY + LIVE 3D VAULT DIAL ----
         StackPane dial3D = Vault3DShowcase.build3DVaultDial(96);
-        Label pill = new Label("POCKET VAULT  ·  FAMILY RESERVE WALLET");
+        Label pill = new Label("POCKETWALLET  ·  PARENT-FUNDED STUDENT WALLET");
         pill.setStyle("-fx-font-family: 'JetBrains Mono', monospace; -fx-font-size: 11px; -fx-font-weight: bold; "
                 + "-fx-text-fill: #dfc088; -fx-background-color: rgba(223,192,136,0.10); "
                 + "-fx-border-color: rgba(223,192,136,0.34); -fx-background-radius: 999; -fx-border-radius: 999; "
@@ -116,23 +116,23 @@ public class VaultLandingView {
         HBox topBadgeRow = new HBox(14, dial3D, pill);
         topBadgeRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label h1 = new Label("Your family wallet,\nmachined like a private vault.");
+        Label h1 = new Label("Your family pocket money,\nbuilt like a modern wallet.");
         h1.setStyle("-fx-font-family: 'Fraunces', Georgia, serif; -fx-font-size: 38px; -fx-font-weight: bold; -fx-line-spacing: 2;");
         h1.setWrapText(true);
 
         Label sub = new Label("Parent-funded student pocket money with live 10-note category caps, PIN-locked transfers, "
-                + "savings jars, and exportable archival receipts. Hover or click any tile in the 3x3 vault grid.");
+                + "savings jars, and exportable archival receipts. Hover or click any tile in the PocketWallet grid.");
         sub.getStyleClass().add("login-subtitle");
         sub.setWrapText(true);
         sub.setMaxWidth(470);
 
-        Button enterHeroBtn = new Button("Enter Pocket Vault  \u2192");
+        Button enterHeroBtn = new Button("Open PocketWallet  \u2192");
         enterHeroBtn.getStyleClass().add("primary-btn");
         enterHeroBtn.setStyle("-fx-padding: 12 24 12 24; -fx-font-size: 14px;");
         UiMotion.addPressBounce(enterHeroBtn);
         enterHeroBtn.setOnAction(e -> enterAuth());
 
-        Button replayHeroBtn = new Button("Replay Vault Intro");
+        Button replayHeroBtn = new Button("Replay Intro");
         replayHeroBtn.getStyleClass().add("secondary-btn");
         replayHeroBtn.setStyle("-fx-padding: 12 20 12 20; -fx-font-size: 13.5px;");
         UiMotion.addPressBounce(replayHeroBtn);
@@ -153,7 +153,7 @@ public class VaultLandingView {
 
         // ---- RIGHT: 3x3 CHOREOGRAPHED VAULT APP-ICON MATRIX ----
         List<TileSpec> specs = List.of(
-                new TileSpec("Vault", "Reserve Vault", "Real-time parent and student vault balances with live roll animation.",
+                new TileSpec("Wallet", "PocketWallet", "Real-time parent and student wallet balances with live roll animation.",
                         "M4 6h16v12H4z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "#dfc088"),
                 new TileSpec("Pay", "Instant Pay", "Pay shops, UPI IDs, mobile wallets, or bank accounts with 4-digit PIN.",
                         "M7 17L17 7 M9 7h8v8", "#2ed194"),
@@ -252,7 +252,7 @@ public class VaultLandingView {
                 pop.setToY(1.06);
                 pop.setInterpolator(SPRING_EASE);
                 RotateTransition kick = new RotateTransition(Duration.millis(280), glyph);
-                kick.setToAngle(sp.label().equals("Vault") || sp.label().equals("Rollback") ? 60 : 8);
+                kick.setToAngle(sp.label().equals("Wallet") || sp.label().equals("Rollback") ? 60 : 8);
                 kick.setInterpolator(SPRING_EASE);
                 new ParallelTransition(lift, pop, kick).play();
             });
