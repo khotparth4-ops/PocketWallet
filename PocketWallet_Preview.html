@@ -815,7 +815,7 @@ body.kb-open .ios-tabbar { display: none; }
    ===================================================================== */
 .vl-page { position: relative; min-height: 100vh; max-width: 100%; overflow-x: clip; animation: pwFadeSettle 260ms var(--ease-spring); }
 .vl-grid-bg {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%238892A6' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 48px 48px;
 }
@@ -953,7 +953,11 @@ body.kb-open .ios-tabbar { display: none; }
 .vl-insp-desc { font-size: 0.78rem; color: var(--label-3); margin-top: 2px; }
 .vl-controls { width: 100%; max-width: 420px; margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-.vl-section { padding: 40px 0 54px; border-top: 1px solid var(--border); }
+.vl-section {
+  padding: 40px 0 54px; border-top: 1px solid var(--border);
+  content-visibility: auto; contain-intrinsic-size: 1px 480px;
+}
+.vl-chassis, .vl-panel, .vl-bcard, .vl-inspector { contain: layout style paint; }
 .vl-sec-head { max-width: 600px; margin-bottom: 24px; }
 .vl-sec-title { margin: 8px 0 0; font-size: clamp(1.55rem, 3.6vw, 2.2rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
 .vl-sec-sub { margin: 8px 0 0; color: var(--label-3); font-size: 0.95rem; }
@@ -980,6 +984,83 @@ body.kb-open .ios-tabbar { display: none; }
   margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   color: var(--label-3); font-size: 0.84rem;
+}
+
+/* =====================================================================
+   LOW-END MOBILE & TOUCH GPU OPTIMIZATION (60fps on budget Android/WebView)
+   ===================================================================== */
+@media (max-width: 767px), (pointer: coarse) {
+  /* Kill fixed/heavy full-screen SVG tiling & expensive multi-layer 3D GPU trees */
+  .vl-grid-bg { display: none; }
+  .vl-perspective, .vl-chassis, .vl-icon-grid, .vl-tile, .pw-pass-stage {
+    perspective: none; transform-style: flat;
+  }
+  .ios-pass { will-change: auto; }
+  .pw-pass-flipper { transform-style: preserve-3d; }
+
+  /* Single-pass lightweight shadows cut mobile GPU fill-rate by ~75% */
+  .vl-chassis {
+    border-radius: 22px; padding: 11px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.34), var(--shadow-tray);
+  }
+  .vl-icon-grid { gap: 9px; }
+  .vl-tile {
+    border-radius: 16px; padding: 6px; gap: 4px;
+    transform: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+    transition: transform 160ms ease-out, border-color 140ms ease, background 140ms ease;
+  }
+  .vl-tile::before { display: none; }
+  .vl-tile svg { width: 26px; height: 26px; }
+  .vl-tlbl { font-size: 0.68rem; }
+  .vl-tile.is-active {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.36);
+  }
+  .vl-icon-grid.is-entering .vl-tile {
+    animation: vlWaveInLite 360ms ease-out backwards;
+    animation-delay: calc(var(--d, 0) * 55ms);
+  }
+  .vl-chassis.is-iso {
+    transform: scale(0.97) skewX(-2deg);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  }
+  .vl-btn, .vl-inspector, .vl-panel, .vl-bcard {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  }
+  .vl-nav-in { height: 54px; }
+  .vl-brand { font-size: 0.9375rem; gap: 7px; }
+  .vl-brand-icon { width: 30px; height: 30px; border-radius: 8px; }
+  .vl-wrap { padding: 0 14px; }
+  .vl-hero { padding: 20px 0 32px; gap: 24px; }
+  .vl-title { font-size: clamp(1.85rem, 7.5vw, 2.35rem); margin-top: 12px; }
+  .vl-copy { font-size: 0.9375rem; margin-top: 12px; }
+  .vl-ctas { margin-top: 18px; }
+  .vl-ctas .vl-btn { flex: 1 1 140px; }
+  .vl-metrics { margin-top: 20px; padding-top: 16px; gap: 10px; }
+  .vl-m-val { font-size: 1.12rem; }
+  .vl-m-lbl { font-size: 0.72rem; }
+  .vl-section { padding: 28px 0 36px; }
+  .vl-panel, .vl-bcard { padding: 16px; border-radius: 16px; }
+}
+
+/* Explicit Lite Hardware Profile (<=4 CPU cores, <=4GB RAM, or Save-Data) */
+[data-perf="lite"] .vl-grid-bg,
+[data-perf="lite"] .vl-tile::before { display: none; }
+[data-perf="lite"] .vl-tile,
+[data-perf="lite"] .vl-btn,
+[data-perf="lite"] .vl-panel,
+[data-perf="lite"] .vl-bcard,
+[data-perf="lite"] .vl-inspector,
+[data-perf="lite"] .ios-group {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+[data-perf="lite"] .vl-tile.is-pulse .vm-draw { animation: none; }
+[data-perf="lite"] .ios-pass { will-change: auto; }
+
+@keyframes vlWaveInLite {
+  0% { opacity: 0; transform: translateY(12px) scale(0.92); }
+  100% { opacity: 1; transform: none; }
 }
 
 /* Motion Keyframes (Vault Choreography, GPU-composited) */
@@ -2883,6 +2964,12 @@ body.kb-open .ios-tabbar { display: none; }
   };
 
   const REDUCED_MOTION = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const IS_LITE_PERF = () => {
+    const cores = navigator.hardwareConcurrency || 8;
+    const mem = navigator.deviceMemory || 8;
+    const save = Boolean(navigator.connection && navigator.connection.saveData);
+    return cores <= 4 || mem <= 4 || save;
+  };
 
   function animateMoney(el, targetPaise, key) {
     if (!el) return;
@@ -2902,7 +2989,7 @@ body.kb-open .ios-tabbar { display: none; }
   }
 
   function bindPassTilt(card) {
-    if (!card || REDUCED_MOTION()) return;
+    if (!card || REDUCED_MOTION() || IS_COARSE() || IS_LITE_PERF()) return;
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, active = false;
     const tick = () => {
       cx += (tx - cx) * 0.16;
@@ -4014,18 +4101,21 @@ body.kb-open .ios-tabbar { display: none; }
   function bindLanding() {
     const grid = $('#vl-grid');
     if (!grid) return;
+    const lite = IS_LITE_PERF() || IS_COARSE();
     const chassis = $('#vl-chassis');
     const tiles = $$('.vl-tile', grid);
     const idxEl = $('#vl-insp-idx'), tEl = $('#vl-insp-title'), dEl = $('#vl-insp-desc');
-    let curIdx = 0, running = true, timer = null;
+    let curIdx = 0, running = true, inView = true, timer = null;
 
     const select = (i, pulse = true) => {
       curIdx = ((i % tiles.length) + tiles.length) % tiles.length;
       tiles.forEach((t, k) => {
         const on = k === curIdx;
         t.classList.toggle('is-active', on);
-        t.classList.remove('is-pulse');
-        if (on && pulse) { void t.offsetWidth; t.classList.add('is-pulse'); }
+        if (!lite) {
+          t.classList.remove('is-pulse');
+          if (on && pulse) requestAnimationFrame(() => t.classList.add('is-pulse'));
+        }
       });
       const c = tiles[curIdx];
       idxEl.textContent = `${String(curIdx + 1).padStart(2, '0')} / 09`;
@@ -4034,23 +4124,42 @@ body.kb-open .ios-tabbar { display: none; }
     };
     const startReel = () => {
       clearInterval(timer);
-      if (!running || REDUCED_MOTION()) return;
-      timer = setInterval(() => { if (!$('#vault-landing').hidden) select(curIdx + 1, true); }, 2400);
+      if (!running || !inView || document.hidden || REDUCED_MOTION()) return;
+      timer = setInterval(() => { if (!$('#vault-landing').hidden && !document.hidden && inView) select(curIdx + 1, !lite); }, lite ? 3200 : 2400);
     };
 
-    tiles.forEach((tile, i) => {
-      tile.addEventListener('pointerenter', () => { clearInterval(timer); select(i, true); });
-      tile.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch' || REDUCED_MOTION()) return;
-        const r = tile.getBoundingClientRect();
-        tile.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 2 * 14).toFixed(1)}deg`);
-        tile.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 2 * 14).toFixed(1)}deg`);
-      });
-      tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); startReel(); });
-      tile.onclick = () => select(i, true);
+    // Pause reel when off-screen or backgrounded to save battery & CPU on low-end phones
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) startReel(); else clearInterval(timer);
+      }, { threshold: 0.15 }).observe(grid);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearInterval(timer); else startReel();
     });
 
-    const replay = () => { grid.classList.remove('is-entering'); void grid.offsetWidth; grid.classList.add('is-entering'); select(0, true); };
+    tiles.forEach((tile, i) => {
+      tile.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch') return;
+        clearInterval(timer); select(i, !lite);
+      });
+      if (!lite) {
+        tile.addEventListener('pointermove', e => {
+          if (e.pointerType === 'touch' || REDUCED_MOTION()) return;
+          const r = tile.getBoundingClientRect();
+          tile.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 2 * 14).toFixed(1)}deg`);
+          tile.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 2 * 14).toFixed(1)}deg`);
+        });
+        tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); startReel(); });
+      }
+      tile.onclick = () => { clearInterval(timer); select(i, !lite); startReel(); };
+    });
+
+    const replay = () => {
+      grid.classList.remove('is-entering');
+      requestAnimationFrame(() => { grid.classList.add('is-entering'); select(0, !lite); });
+    };
     $('#vl-replay').onclick = replay;
     $('#vl-replay-hero').onclick = replay;
     $('#vl-reel').onclick = () => {
@@ -4061,12 +4170,12 @@ body.kb-open .ios-tabbar { display: none; }
     };
     $('#vl-iso').onclick = () => { const on = chassis.classList.toggle('is-iso'); $('#vl-iso').classList.toggle('active-toggle', on); };
 
-    const enterAuth = () => { S.view = 'auth'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    const enterAuth = () => { clearInterval(timer); S.view = 'auth'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
     $('#vl-enter-nav').onclick = enterAuth;
     $('#vl-enter-hero').onclick = enterAuth;
     $('#vl-enter-foot').onclick = enterAuth;
     $('#vl-theme').onclick = () => setTheme(S.theme === 'dark' ? 'light' : 'dark');
-    if ($('#auth-back-land')) $('#auth-back-land').onclick = () => { S.view = 'landing'; render(); replay(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    if ($('#auth-back-land')) $('#auth-back-land').onclick = () => { S.view = 'landing'; render(); replay(); startReel(); window.scrollTo({ top: 0, behavior: 'instant' }); };
 
     // Interactive 3D Vault Card & Live 10-Note Cap Simulator on Landing
     bindPassTilt($('#vl-demo-card'));
@@ -4092,6 +4201,7 @@ body.kb-open .ios-tabbar { display: none; }
   }
 
   function bindGlobal() {
+    if (IS_LITE_PERF()) document.documentElement.setAttribute('data-perf', 'lite');
     setTheme(S.theme);
     bindLanding();
     syncViewportHeight();

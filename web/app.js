@@ -21,6 +21,12 @@
   };
 
   const REDUCED_MOTION = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const IS_LITE_PERF = () => {
+    const cores = navigator.hardwareConcurrency || 8;
+    const mem = navigator.deviceMemory || 8;
+    const save = Boolean(navigator.connection && navigator.connection.saveData);
+    return cores <= 4 || mem <= 4 || save;
+  };
 
   function animateMoney(el, targetPaise, key) {
     if (!el) return;
@@ -40,7 +46,7 @@
   }
 
   function bindPassTilt(card) {
-    if (!card || REDUCED_MOTION()) return;
+    if (!card || REDUCED_MOTION() || IS_COARSE() || IS_LITE_PERF()) return;
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, active = false;
     const tick = () => {
       cx += (tx - cx) * 0.16;
@@ -1152,18 +1158,21 @@
   function bindLanding() {
     const grid = $('#vl-grid');
     if (!grid) return;
+    const lite = IS_LITE_PERF() || IS_COARSE();
     const chassis = $('#vl-chassis');
     const tiles = $$('.vl-tile', grid);
     const idxEl = $('#vl-insp-idx'), tEl = $('#vl-insp-title'), dEl = $('#vl-insp-desc');
-    let curIdx = 0, running = true, timer = null;
+    let curIdx = 0, running = true, inView = true, timer = null;
 
     const select = (i, pulse = true) => {
       curIdx = ((i % tiles.length) + tiles.length) % tiles.length;
       tiles.forEach((t, k) => {
         const on = k === curIdx;
         t.classList.toggle('is-active', on);
-        t.classList.remove('is-pulse');
-        if (on && pulse) { void t.offsetWidth; t.classList.add('is-pulse'); }
+        if (!lite) {
+          t.classList.remove('is-pulse');
+          if (on && pulse) requestAnimationFrame(() => t.classList.add('is-pulse'));
+        }
       });
       const c = tiles[curIdx];
       idxEl.textContent = `${String(curIdx + 1).padStart(2, '0')} / 09`;
@@ -1172,23 +1181,42 @@
     };
     const startReel = () => {
       clearInterval(timer);
-      if (!running || REDUCED_MOTION()) return;
-      timer = setInterval(() => { if (!$('#vault-landing').hidden) select(curIdx + 1, true); }, 2400);
+      if (!running || !inView || document.hidden || REDUCED_MOTION()) return;
+      timer = setInterval(() => { if (!$('#vault-landing').hidden && !document.hidden && inView) select(curIdx + 1, !lite); }, lite ? 3200 : 2400);
     };
 
-    tiles.forEach((tile, i) => {
-      tile.addEventListener('pointerenter', () => { clearInterval(timer); select(i, true); });
-      tile.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch' || REDUCED_MOTION()) return;
-        const r = tile.getBoundingClientRect();
-        tile.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 2 * 14).toFixed(1)}deg`);
-        tile.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 2 * 14).toFixed(1)}deg`);
-      });
-      tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); startReel(); });
-      tile.onclick = () => select(i, true);
+    // Pause reel when off-screen or backgrounded to save battery & CPU on low-end phones
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) startReel(); else clearInterval(timer);
+      }, { threshold: 0.15 }).observe(grid);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearInterval(timer); else startReel();
     });
 
-    const replay = () => { grid.classList.remove('is-entering'); void grid.offsetWidth; grid.classList.add('is-entering'); select(0, true); };
+    tiles.forEach((tile, i) => {
+      tile.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'touch') return;
+        clearInterval(timer); select(i, !lite);
+      });
+      if (!lite) {
+        tile.addEventListener('pointermove', e => {
+          if (e.pointerType === 'touch' || REDUCED_MOTION()) return;
+          const r = tile.getBoundingClientRect();
+          tile.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 2 * 14).toFixed(1)}deg`);
+          tile.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 2 * 14).toFixed(1)}deg`);
+        });
+        tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); startReel(); });
+      }
+      tile.onclick = () => { clearInterval(timer); select(i, !lite); startReel(); };
+    });
+
+    const replay = () => {
+      grid.classList.remove('is-entering');
+      requestAnimationFrame(() => { grid.classList.add('is-entering'); select(0, !lite); });
+    };
     $('#vl-replay').onclick = replay;
     $('#vl-replay-hero').onclick = replay;
     $('#vl-reel').onclick = () => {
@@ -1199,12 +1227,12 @@
     };
     $('#vl-iso').onclick = () => { const on = chassis.classList.toggle('is-iso'); $('#vl-iso').classList.toggle('active-toggle', on); };
 
-    const enterAuth = () => { S.view = 'auth'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    const enterAuth = () => { clearInterval(timer); S.view = 'auth'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
     $('#vl-enter-nav').onclick = enterAuth;
     $('#vl-enter-hero').onclick = enterAuth;
     $('#vl-enter-foot').onclick = enterAuth;
     $('#vl-theme').onclick = () => setTheme(S.theme === 'dark' ? 'light' : 'dark');
-    if ($('#auth-back-land')) $('#auth-back-land').onclick = () => { S.view = 'landing'; render(); replay(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    if ($('#auth-back-land')) $('#auth-back-land').onclick = () => { S.view = 'landing'; render(); replay(); startReel(); window.scrollTo({ top: 0, behavior: 'instant' }); };
 
     // Interactive 3D Vault Card & Live 10-Note Cap Simulator on Landing
     bindPassTilt($('#vl-demo-card'));
@@ -1230,6 +1258,7 @@
   }
 
   function bindGlobal() {
+    if (IS_LITE_PERF()) document.documentElement.setAttribute('data-perf', 'lite');
     setTheme(S.theme);
     bindLanding();
     syncViewportHeight();
