@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/router?__pw_path=$1" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

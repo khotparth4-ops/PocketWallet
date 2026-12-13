@@ -1143,7 +1143,7 @@
         <button type="button" class="ios-row-btn" id="st-rst"><span class="ios-row-main"><strong>Reset Demo Data</strong></span><span class="ios-chev">›</span></button>
         <button type="button" class="ios-row-btn" id="st-out"><span class="ios-row-main"><strong style="color:var(--red)">Sign Out</strong></span></button>
       </div>
-      <div class="ios-group-footer">${st.mode === 'server' ? 'Connected to PocketWallet Java backend.' : 'Running in offline local simulation mode.'} Simulation only.</div>
+      <div class="ios-group-footer">${st.storage === 'postgres' ? 'Connected to PocketWallet Cloud Postgres.' : st.storage === 'vercel-blob' ? 'Connected to PocketWallet Cloud Database.' : st.mode === 'server' ? 'Connected to PocketWallet Java backend.' : 'Running in offline local simulation mode.'} Simulation only.</div>
     `;
     $('#st-dark').onchange = e => setTheme(e.target.checked ? 'dark' : 'light');
     $('#st-in').onclick = () => pushScreen({ type: 'inbox', title: 'Alerts' });

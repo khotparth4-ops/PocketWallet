@@ -1319,6 +1319,7 @@
   async function api(method, path, body) {
     const res = await fetch(path, {
       method,
+      credentials: 'same-origin',
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
