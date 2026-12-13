@@ -1253,11 +1253,11 @@
       grid.classList.remove('is-entering');
       requestAnimationFrame(() => { grid.classList.add('is-entering'); select(0, !lite); });
     };
-    $('#vl-replay').onclick = replay;
-    $('#vl-replay-hero').onclick = replay;
+    if ($('#vl-replay')) $('#vl-replay').onclick = replay;
+    if ($('#vl-replay-hero')) $('#vl-replay-hero').onclick = replay;
     $('#vl-reel').onclick = () => {
       running = !running;
-      $('#vl-reel').textContent = running ? 'Pause Reel' : 'Play Reel';
+      $('#vl-reel').textContent = running ? 'Pause' : 'Play';
       $('#vl-reel').classList.toggle('active-toggle', !running);
       if (running) startReel(); else clearInterval(timer);
     };

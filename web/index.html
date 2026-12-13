@@ -26,13 +26,13 @@
           <span>PocketWallet</span>
         </a>
         <nav class="vl-nav-links" aria-label="Landing sections">
-          <a href="#vl-ecosystem">Ecosystem</a>
-          <a href="#vl-card-demo">3D Wallet Card</a>
-          <a href="#vl-architecture">Built for Teams</a>
+          <a href="#vl-ecosystem">Features</a>
+          <a href="#vl-card-demo">Card</a>
+          <a href="#vl-architecture">Overview</a>
         </nav>
         <div class="vl-nav-act">
-          <button type="button" class="vl-btn sm" id="vl-theme">Light</button>
-          <button type="button" class="vl-btn sm primary" id="vl-enter-nav">Open Wallet</button>
+          <button type="button" class="ios-text-btn vl-nav-ghost" id="vl-theme">Light</button>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-nav">Sign In</button>
         </div>
       </div>
     </header>
@@ -40,17 +40,16 @@
     <div class="vl-wrap">
       <section id="vl-ecosystem" class="vl-hero">
         <div>
-          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>POCKETWALLET · PARENT-FUNDED STUDENT WALLET</span></div>
-          <h1 class="vl-title">Your family pocket money, built like a <span class="vl-serif">modern wallet.</span></h1>
-          <p class="vl-copy">Parent-funded student pocket money with live 10-note category caps, PIN-locked transfers, savings jars, and exportable archival receipts. Hover or tap any module in the PocketWallet grid to explore.</p>
+          <h1 class="vl-title">Family pocket money,<br>with <span class="vl-serif">quiet control.</span></h1>
+          <p class="vl-copy">Send monthly allowances, set category limits, and track every rupee in one calm workspace.</p>
           <div class="vl-ctas">
             <button type="button" class="vl-btn primary" id="vl-enter-hero">Open PocketWallet</button>
-            <button type="button" class="vl-btn" id="vl-replay-hero">Replay Intro</button>
+            <a class="vl-btn ghost" href="#vl-card-demo">Preview Card</a>
           </div>
           <div class="vl-metrics">
-            <div><div class="vl-m-val num">156 / 156</div><div class="vl-m-lbl">Automated Java tests</div></div>
-            <div><div class="vl-m-val num">32 APIs</div><div class="vl-m-lbl">Live Java + offline mode</div></div>
-            <div><div class="vl-m-val num">60 fps</div><div class="vl-m-lbl">3D hardware motion</div></div>
+            <div><div class="vl-m-val">3 Categories</div><div class="vl-m-lbl">Travel, Food &amp; Misc caps</div></div>
+            <div><div class="vl-m-val">4-Digit PIN</div><div class="vl-m-lbl">Protected transfers</div></div>
+            <div><div class="vl-m-val">Receipts</div><div class="vl-m-lbl">Notes &amp; CSV ledger</div></div>
           </div>
         </div>
 
@@ -107,18 +106,19 @@
           </div>
 
           <div class="vl-controls">
-            <button type="button" class="vl-btn sm" id="vl-replay">Replay Wave</button>
-            <button type="button" class="vl-btn sm" id="vl-reel">Pause Reel</button>
-            <button type="button" class="vl-btn sm" id="vl-iso">3D Isometric Tilt</button>
+            <button type="button" class="vl-micro-btn" id="vl-replay">Replay</button>
+            <span class="vl-dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="vl-micro-btn" id="vl-reel">Pause</button>
+            <span class="vl-dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="vl-micro-btn" id="vl-iso">Tilt</button>
           </div>
         </div>
       </section>
 
       <section id="vl-card-demo" class="vl-section">
         <div class="vl-sec-head">
-          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>TACTILE HARDWARE PREVIEW</span></div>
-          <h2 class="vl-sec-title">Move across the card. Flip it. Test live spending caps.</h2>
-          <p class="vl-sec-sub">Pure 60fps perspective transforms, opposite-vector shadows, and instant 10-note currency feedback.</p>
+          <h2 class="vl-sec-title">One card. Clear limits.</h2>
+          <p class="vl-sec-sub">Check balances, flip for wallet details, and watch monthly limits adjust as you spend.</p>
         </div>
 
         <div class="vl-demo-split">
@@ -147,15 +147,15 @@
               </section>
             </div>
             <div class="vl-sim-row">
-              <button type="button" class="vl-btn sm" id="vl-sim-spend">Simulate ₹250 Food Pay</button>
-              <button type="button" class="vl-btn sm" id="vl-sim-topup">Simulate +₹1,000 Top-Up</button>
+              <button type="button" class="vl-btn sm ghost" id="vl-sim-spend">Spend ₹250 on Food</button>
+              <button type="button" class="vl-btn sm ghost" id="vl-sim-topup">Add ₹1,000</button>
             </div>
           </div>
 
           <div class="vl-panel">
             <div>
-              <div style="font-weight:700;font-size:1rem">Live 10-Note Monthly Caps</div>
-              <div class="ios-footnote" style="margin-top:3px">Each bar represents 10% of the monthly limit. Simulate payments to watch Food notes update live.</div>
+              <div style="font-weight:600;font-size:0.98rem">Monthly Category Caps</div>
+              <div class="ios-footnote" style="margin-top:3px">Each segment tracks 10% of the monthly limit.</div>
             </div>
             <div class="vl-cap-row">
               <div class="ios-row-head"><strong>Travel</strong><span class="mono ios-footnote">₹1,880 left of ₹2,000</span></div>
@@ -176,24 +176,24 @@
       <section id="vl-architecture" class="vl-section">
         <div class="vl-bento">
           <div class="vl-bcard">
-            <span class="vault-badge tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.4-8 10-4.6-1.6-8-5.2-8-10V6.5L12 3z"/></svg></span>
-            <h3>Zero-Dependency Core Java</h3>
-            <p>Backed by PocketWallet3's real Java services, atomic rollback verification, and 156 automated tests.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.4-8 10-4.6-1.6-8-5.2-8-10V6.5L12 3z"/></svg></span>
+            <h3>For Parents</h3>
+            <p>Fund accounts, set category caps, review requests, and schedule monthly allowances.</p>
           </div>
           <div class="vl-bcard">
-            <span class="vault-badge tone-gold" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
-            <h3>Web + JavaFX 3D Parity</h3>
-            <p>Runs offline in any phone or desktop browser, live via WebServer.java, or natively with JavaFX 27 3D.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
+            <h3>For Students</h3>
+            <p>Pay shops, UPI, or peers with PIN security, set aside money in savings jars, and add private notes.</p>
           </div>
           <div class="vl-bcard">
-            <span class="vault-badge tone-sky" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span>
-            <h3>Accessible &amp; Mobile-Safe</h3>
-            <p>Full WCAG AA contrast across Obsidian Dark and Platinum Light modes with keyboard-safe sheets.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span>
+            <h3>Complete Clarity</h3>
+            <p>Every transfer produces a searchable receipt, monthly spending breakdown, and exportable CSV ledger.</p>
           </div>
         </div>
         <div class="vl-foot">
-          <span>PocketWallet · Simulation only. No real money involved.</span>
-          <button type="button" class="vl-btn sm primary" id="vl-enter-foot">Sign In to PocketWallet</button>
+          <span>PocketWallet · Simulated student wallet</span>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-foot">Sign In</button>
         </div>
       </section>
     </div>
@@ -204,10 +204,6 @@
     <div class="ios-cover-inner">
       <div class="ios-cover-top">
         <button type="button" class="ios-text-btn" id="auth-back-land">‹ Home</button>
-        <div class="vault-wordmark" aria-hidden="true">
-          <span class="vault-mark-dot"></span>
-          <span>POCKETWALLET</span>
-        </div>
         <div style="display:flex;align-items:center;gap:2px">
           <button type="button" class="ios-text-btn" id="auth-reset">Reset</button>
           <button type="button" class="ios-text-btn" id="auth-theme" aria-label="Switch appearance">Light</button>
@@ -256,7 +252,7 @@
           </button>
         </div>
         <h1 class="ios-large-title">PocketWallet</h1>
-        <p id="vault-tagline" class="ios-subhead">Parent-funded PocketWallet with real-time family balances. Simulation only.</p>
+        <p id="vault-tagline" class="ios-subhead">Parent-funded pocket money, simplified.</p>
       </div>
 
       <div class="ios-seg" role="tablist" aria-label="Account mode">

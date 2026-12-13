@@ -70,7 +70,7 @@ public class LoginView {
         brandTarget = new Label("PocketWallet");
         brandTarget.getStyleClass().add("login-brand");
 
-        Label subtitle = new Label("Parent-funded PocketWallet with live family balances.");
+        Label subtitle = new Label("Parent-funded pocket money, simplified.");
         subtitle.getStyleClass().add("login-subtitle");
         subtitle.setWrapText(true);
         subtitle.setMinHeight(38);

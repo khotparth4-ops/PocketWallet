@@ -350,16 +350,18 @@ body.kb-open .ios-tabbar { display: none; }
   transition: transform 220ms var(--ease-spring), box-shadow 220ms ease, border-color 180ms ease, background 180ms ease, color 180ms ease;
 }
 .vault-tile:hover {
-  transform: translateY(-5px) scale(1.06);
+  transform: translateY(-4px) scale(1.04);
   box-shadow: var(--shadow-lg), var(--shadow-bevel);
 }
-.vault-tile:active { transform: translateY(-1px) scale(0.94); }
-.vault-tile.tone-gold { color: var(--gold); }
-.vault-tile.tone-emerald { color: var(--accent); }
-.vault-tile.tone-sky { color: var(--teal); }
-.vault-tile.tone-amber { color: var(--orange); }
-.vault-tile.tone-lilac { color: var(--indigo); }
-.vault-tile.tone-silver { color: var(--label-2); }
+.vault-tile:active { transform: translateY(-1px) scale(0.95); }
+/* Monochrome calm at rest; refined accent reveals only on hover/active */
+.vault-tile { color: var(--label-3); }
+.vault-tile.tone-gold:hover, .vault-tile.tone-gold.active, .vault-tile.tone-gold.is-featured { color: var(--gold); }
+.vault-tile.tone-emerald:hover, .vault-tile.tone-emerald.active { color: var(--accent); }
+.vault-tile.tone-sky:hover, .vault-tile.tone-sky.active { color: var(--teal); }
+.vault-tile.tone-amber:hover, .vault-tile.tone-amber.active { color: var(--orange); }
+.vault-tile.tone-lilac:hover, .vault-tile.tone-lilac.active { color: var(--indigo); }
+.vault-tile.tone-silver:hover, .vault-tile.tone-silver.active { color: var(--label); }
 
 .vault-tile.is-featured,
 .vault-tile.active {
@@ -851,42 +853,50 @@ body.kb-open .ios-tabbar { display: none; }
 .vl-nav-links a:hover { color: var(--label); }
 .vl-nav-act { display: flex; align-items: center; gap: 8px; }
 
+.vl-nav-ghost { color: var(--label-3); font-size: 0.875rem; min-height: 38px; padding: 0 10px; }
+.vl-nav-ghost:hover { color: var(--label); background: var(--bg-tertiary); }
+
 .vl-btn {
-  min-height: 44px; padding: 0 18px; border-radius: 12px;
-  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--label);
-  font: 600 0.9rem var(--font-sans); cursor: pointer;
+  min-height: 44px; padding: 0 20px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--bg-surface); color: var(--label);
+  font: 600 0.9rem var(--font-sans); cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   box-shadow: var(--shadow-sm), var(--shadow-bevel);
-  transition: transform 160ms var(--ease-spring), border-color 150ms ease, box-shadow 180ms ease;
+  transition: transform 160ms var(--ease-spring), border-color 150ms ease, background 150ms ease, box-shadow 180ms ease;
 }
-.vl-btn:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-md), var(--shadow-bevel); }
+.vl-btn:hover { transform: translateY(-1.5px); border-color: var(--border-strong); box-shadow: var(--shadow-md), var(--shadow-bevel); }
 .vl-btn:active { transform: scale(0.97); }
 .vl-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
-.vl-btn.sm { min-height: 38px; padding: 0 13px; font-size: 0.82rem; border-radius: 10px; }
+.vl-btn.primary:hover { opacity: 0.94; border-color: var(--accent); }
+.vl-btn.ghost { background: transparent; box-shadow: none; color: var(--label-2); }
+.vl-btn.ghost:hover { background: var(--bg-surface); color: var(--label); box-shadow: var(--shadow-sm); }
+.vl-btn.sm { min-height: 38px; padding: 0 14px; font-size: 0.82rem; border-radius: 10px; }
 .vl-btn.active-toggle { border-color: var(--gold); color: var(--gold); }
 
+.vl-micro-btn {
+  border: 0; background: transparent; color: var(--label-3);
+  font: 600 0.78rem var(--font-sans); padding: 6px 8px; min-height: 36px;
+  cursor: pointer; border-radius: 8px; transition: color 140ms ease, background 140ms ease;
+}
+.vl-micro-btn:hover { color: var(--label); background: var(--bg-surface); }
+.vl-micro-btn.active-toggle { color: var(--gold); }
+.vl-dot-sep { color: var(--border-strong); font-size: 0.8rem; user-select: none; }
+
 .vl-hero {
-  padding: clamp(28px, 5vw, 68px) 0 clamp(36px, 6vw, 72px);
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; align-items: center;
+  padding: clamp(36px, 6.5vw, 88px) 0 clamp(44px, 7vw, 88px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center;
 }
-@media (min-width: 900px) { .vl-hero { grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 46px; } }
-.vl-eyebrow {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px;
-  background: var(--bg-surface); border: 1px solid var(--border-strong);
-  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
-  letter-spacing: 0.08em; color: var(--gold); box-shadow: var(--shadow-bevel); max-width: 100%;
-}
-.vl-eyebrow-sq { width: 7px; height: 7px; border-radius: 2px; background: var(--accent); flex-shrink: 0; }
-.vl-title { margin: 16px 0 0; font-size: clamp(2.1rem, 5.2vw, 3.65rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.06; }
+@media (min-width: 900px) { .vl-hero { grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 56px; } }
+.vl-title { margin: 0; font-size: clamp(2.2rem, 5.2vw, 3.7rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.06; }
 .vl-serif { font-family: var(--font-display); font-weight: 700; color: var(--gold); letter-spacing: -0.02em; }
-.vl-copy { margin: 16px 0 0; max-width: 48ch; font-size: 1rem; color: var(--label-2); line-height: 1.55; }
-.vl-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.vl-copy { margin: 18px 0 0; max-width: 42ch; font-size: 1.04rem; color: var(--label-3); line-height: 1.55; }
+.vl-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .vl-metrics {
-  margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
 }
-.vl-m-val { font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700; line-height: 1.1; }
-.vl-m-lbl { font-size: 0.76rem; color: var(--label-3); margin-top: 4px; }
+.vl-m-val { font-size: 0.98rem; font-weight: 600; color: var(--label); letter-spacing: -0.01em; line-height: 1.2; }
+.vl-m-lbl { font-size: 0.78rem; color: var(--label-3); margin-top: 4px; }
 
 .vl-stage-col { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
 .vl-perspective { width: 100%; max-width: 420px; perspective: 1100px; }
@@ -902,16 +912,17 @@ body.kb-open .ios-tabbar { display: none; }
   box-shadow: 24px 36px 70px rgba(0, 0, 0, 0.72), var(--shadow-tray);
 }
 .vl-icon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; transform-style: preserve-3d; }
+/* Monochrome titanium at rest; active tile reveals restrained accent color */
 .vl-tile {
   aspect-ratio: 1 / 1; width: 100%; min-width: 0; border-radius: 20px;
-  border: 1px solid var(--border-strong); background: var(--bg-surface);
-  color: var(--tc, var(--label));
+  border: 1px solid var(--border); background: var(--bg-surface);
+  color: var(--label-3);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   cursor: pointer; position: relative; overflow: hidden; padding: 8px;
   box-shadow: var(--shadow-md), var(--shadow-bevel);
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
-  transition: transform 240ms var(--ease-spring), border-color 200ms ease, background 200ms ease, box-shadow 220ms ease;
+  transition: transform 240ms var(--ease-spring), border-color 200ms ease, background 200ms ease, color 200ms ease, box-shadow 220ms ease;
 }
 .vl-icon-grid.is-entering .vl-tile {
   animation: vlWaveIn 600ms var(--ease-overshoot) backwards;
@@ -927,9 +938,9 @@ body.kb-open .ios-tabbar { display: none; }
   pointer-events: none; transition: border-color 200ms ease;
 }
 .vl-tile:hover, .vl-tile.is-active {
-  --tz: 14px; border-color: var(--tc);
-  background: color-mix(in srgb, var(--tc) 12%, var(--bg-tertiary));
-  box-shadow: var(--shadow-lg), inset 0 1px 0 color-mix(in srgb, var(--tc) 42%, #ffffff);
+  --tz: 14px; color: var(--tc); border-color: color-mix(in srgb, var(--tc) 65%, var(--border-strong));
+  background: color-mix(in srgb, var(--tc) 10%, var(--bg-tertiary));
+  box-shadow: var(--shadow-lg), inset 0 1px 0 color-mix(in srgb, var(--tc) 38%, #ffffff);
 }
 .vl-tile:hover::before, .vl-tile.is-active::before { border-color: color-mix(in srgb, var(--tc) 45%, transparent); }
 .vl-tile:active { transform: scale(0.94); }
@@ -1121,13 +1132,13 @@ body.kb-open .ios-tabbar { display: none; }
           <span>PocketWallet</span>
         </a>
         <nav class="vl-nav-links" aria-label="Landing sections">
-          <a href="#vl-ecosystem">Ecosystem</a>
-          <a href="#vl-card-demo">3D Wallet Card</a>
-          <a href="#vl-architecture">Built for Teams</a>
+          <a href="#vl-ecosystem">Features</a>
+          <a href="#vl-card-demo">Card</a>
+          <a href="#vl-architecture">Overview</a>
         </nav>
         <div class="vl-nav-act">
-          <button type="button" class="vl-btn sm" id="vl-theme">Light</button>
-          <button type="button" class="vl-btn sm primary" id="vl-enter-nav">Open Wallet</button>
+          <button type="button" class="ios-text-btn vl-nav-ghost" id="vl-theme">Light</button>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-nav">Sign In</button>
         </div>
       </div>
     </header>
@@ -1135,17 +1146,16 @@ body.kb-open .ios-tabbar { display: none; }
     <div class="vl-wrap">
       <section id="vl-ecosystem" class="vl-hero">
         <div>
-          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>POCKETWALLET · PARENT-FUNDED STUDENT WALLET</span></div>
-          <h1 class="vl-title">Your family pocket money, built like a <span class="vl-serif">modern wallet.</span></h1>
-          <p class="vl-copy">Parent-funded student pocket money with live 10-note category caps, PIN-locked transfers, savings jars, and exportable archival receipts. Hover or tap any module in the PocketWallet grid to explore.</p>
+          <h1 class="vl-title">Family pocket money,<br>with <span class="vl-serif">quiet control.</span></h1>
+          <p class="vl-copy">Send monthly allowances, set category limits, and track every rupee in one calm workspace.</p>
           <div class="vl-ctas">
             <button type="button" class="vl-btn primary" id="vl-enter-hero">Open PocketWallet</button>
-            <button type="button" class="vl-btn" id="vl-replay-hero">Replay Intro</button>
+            <a class="vl-btn ghost" href="#vl-card-demo">Preview Card</a>
           </div>
           <div class="vl-metrics">
-            <div><div class="vl-m-val num">156 / 156</div><div class="vl-m-lbl">Automated Java tests</div></div>
-            <div><div class="vl-m-val num">32 APIs</div><div class="vl-m-lbl">Live Java + offline mode</div></div>
-            <div><div class="vl-m-val num">60 fps</div><div class="vl-m-lbl">3D hardware motion</div></div>
+            <div><div class="vl-m-val">3 Categories</div><div class="vl-m-lbl">Travel, Food &amp; Misc caps</div></div>
+            <div><div class="vl-m-val">4-Digit PIN</div><div class="vl-m-lbl">Protected transfers</div></div>
+            <div><div class="vl-m-val">Receipts</div><div class="vl-m-lbl">Notes &amp; CSV ledger</div></div>
           </div>
         </div>
 
@@ -1202,18 +1212,19 @@ body.kb-open .ios-tabbar { display: none; }
           </div>
 
           <div class="vl-controls">
-            <button type="button" class="vl-btn sm" id="vl-replay">Replay Wave</button>
-            <button type="button" class="vl-btn sm" id="vl-reel">Pause Reel</button>
-            <button type="button" class="vl-btn sm" id="vl-iso">3D Isometric Tilt</button>
+            <button type="button" class="vl-micro-btn" id="vl-replay">Replay</button>
+            <span class="vl-dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="vl-micro-btn" id="vl-reel">Pause</button>
+            <span class="vl-dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="vl-micro-btn" id="vl-iso">Tilt</button>
           </div>
         </div>
       </section>
 
       <section id="vl-card-demo" class="vl-section">
         <div class="vl-sec-head">
-          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>TACTILE HARDWARE PREVIEW</span></div>
-          <h2 class="vl-sec-title">Move across the card. Flip it. Test live spending caps.</h2>
-          <p class="vl-sec-sub">Pure 60fps perspective transforms, opposite-vector shadows, and instant 10-note currency feedback.</p>
+          <h2 class="vl-sec-title">One card. Clear limits.</h2>
+          <p class="vl-sec-sub">Check balances, flip for wallet details, and watch monthly limits adjust as you spend.</p>
         </div>
 
         <div class="vl-demo-split">
@@ -1242,15 +1253,15 @@ body.kb-open .ios-tabbar { display: none; }
               </section>
             </div>
             <div class="vl-sim-row">
-              <button type="button" class="vl-btn sm" id="vl-sim-spend">Simulate ₹250 Food Pay</button>
-              <button type="button" class="vl-btn sm" id="vl-sim-topup">Simulate +₹1,000 Top-Up</button>
+              <button type="button" class="vl-btn sm ghost" id="vl-sim-spend">Spend ₹250 on Food</button>
+              <button type="button" class="vl-btn sm ghost" id="vl-sim-topup">Add ₹1,000</button>
             </div>
           </div>
 
           <div class="vl-panel">
             <div>
-              <div style="font-weight:700;font-size:1rem">Live 10-Note Monthly Caps</div>
-              <div class="ios-footnote" style="margin-top:3px">Each bar represents 10% of the monthly limit. Simulate payments to watch Food notes update live.</div>
+              <div style="font-weight:600;font-size:0.98rem">Monthly Category Caps</div>
+              <div class="ios-footnote" style="margin-top:3px">Each segment tracks 10% of the monthly limit.</div>
             </div>
             <div class="vl-cap-row">
               <div class="ios-row-head"><strong>Travel</strong><span class="mono ios-footnote">₹1,880 left of ₹2,000</span></div>
@@ -1271,24 +1282,24 @@ body.kb-open .ios-tabbar { display: none; }
       <section id="vl-architecture" class="vl-section">
         <div class="vl-bento">
           <div class="vl-bcard">
-            <span class="vault-badge tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.4-8 10-4.6-1.6-8-5.2-8-10V6.5L12 3z"/></svg></span>
-            <h3>Zero-Dependency Core Java</h3>
-            <p>Backed by PocketWallet3's real Java services, atomic rollback verification, and 156 automated tests.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.4-8 10-4.6-1.6-8-5.2-8-10V6.5L12 3z"/></svg></span>
+            <h3>For Parents</h3>
+            <p>Fund accounts, set category caps, review requests, and schedule monthly allowances.</p>
           </div>
           <div class="vl-bcard">
-            <span class="vault-badge tone-gold" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
-            <h3>Web + JavaFX 3D Parity</h3>
-            <p>Runs offline in any phone or desktop browser, live via WebServer.java, or natively with JavaFX 27 3D.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
+            <h3>For Students</h3>
+            <p>Pay shops, UPI, or peers with PIN security, set aside money in savings jars, and add private notes.</p>
           </div>
           <div class="vl-bcard">
-            <span class="vault-badge tone-sky" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span>
-            <h3>Accessible &amp; Mobile-Safe</h3>
-            <p>Full WCAG AA contrast across Obsidian Dark and Platinum Light modes with keyboard-safe sheets.</p>
+            <span class="vault-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span>
+            <h3>Complete Clarity</h3>
+            <p>Every transfer produces a searchable receipt, monthly spending breakdown, and exportable CSV ledger.</p>
           </div>
         </div>
         <div class="vl-foot">
-          <span>PocketWallet · Simulation only. No real money involved.</span>
-          <button type="button" class="vl-btn sm primary" id="vl-enter-foot">Sign In to PocketWallet</button>
+          <span>PocketWallet · Simulated student wallet</span>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-foot">Sign In</button>
         </div>
       </section>
     </div>
@@ -1299,10 +1310,6 @@ body.kb-open .ios-tabbar { display: none; }
     <div class="ios-cover-inner">
       <div class="ios-cover-top">
         <button type="button" class="ios-text-btn" id="auth-back-land">‹ Home</button>
-        <div class="vault-wordmark" aria-hidden="true">
-          <span class="vault-mark-dot"></span>
-          <span>POCKETWALLET</span>
-        </div>
         <div style="display:flex;align-items:center;gap:2px">
           <button type="button" class="ios-text-btn" id="auth-reset">Reset</button>
           <button type="button" class="ios-text-btn" id="auth-theme" aria-label="Switch appearance">Light</button>
@@ -1351,7 +1358,7 @@ body.kb-open .ios-tabbar { display: none; }
           </button>
         </div>
         <h1 class="ios-large-title">PocketWallet</h1>
-        <p id="vault-tagline" class="ios-subhead">Parent-funded PocketWallet with real-time family balances. Simulation only.</p>
+        <p id="vault-tagline" class="ios-subhead">Parent-funded pocket money, simplified.</p>
       </div>
 
       <div class="ios-seg" role="tablist" aria-label="Account mode">
@@ -4217,11 +4224,11 @@ body.kb-open .ios-tabbar { display: none; }
       grid.classList.remove('is-entering');
       requestAnimationFrame(() => { grid.classList.add('is-entering'); select(0, !lite); });
     };
-    $('#vl-replay').onclick = replay;
-    $('#vl-replay-hero').onclick = replay;
+    if ($('#vl-replay')) $('#vl-replay').onclick = replay;
+    if ($('#vl-replay-hero')) $('#vl-replay-hero').onclick = replay;
     $('#vl-reel').onclick = () => {
       running = !running;
-      $('#vl-reel').textContent = running ? 'Pause Reel' : 'Play Reel';
+      $('#vl-reel').textContent = running ? 'Pause' : 'Play';
       $('#vl-reel').classList.toggle('active-toggle', !running);
       if (running) startReel(); else clearInterval(timer);
     };

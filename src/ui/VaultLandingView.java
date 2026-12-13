@@ -93,7 +93,7 @@ public class VaultLandingView {
         HBox.setHgrow(navSpacer, Priority.ALWAYS);
 
         Node themeSwitch = UiMotion.themeToggleSwitch();
-        Button openBtn = new Button("Open Wallet  \u2192");
+        Button openBtn = new Button("Sign In");
         openBtn.getStyleClass().add("primary-btn");
         openBtn.setStyle("-fx-padding: 7 16 7 16; -fx-font-size: 12.5px;");
         UiMotion.addPressBounce(openBtn);
@@ -116,37 +116,36 @@ public class VaultLandingView {
         HBox topBadgeRow = new HBox(14, dial3D, pill);
         topBadgeRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label h1 = new Label("Your family pocket money,\nbuilt like a modern wallet.");
+        Label h1 = new Label("Family pocket money,\nwith quiet control.");
         h1.setStyle("-fx-font-family: 'Fraunces', Georgia, serif; -fx-font-size: 38px; -fx-font-weight: bold; -fx-line-spacing: 2;");
         h1.setWrapText(true);
 
-        Label sub = new Label("Parent-funded student pocket money with live 10-note category caps, PIN-locked transfers, "
-                + "savings jars, and exportable archival receipts. Hover or click any tile in the PocketWallet grid.");
+        Label sub = new Label("Send monthly allowances, set category limits, and track every rupee in one calm workspace.");
         sub.getStyleClass().add("login-subtitle");
         sub.setWrapText(true);
-        sub.setMaxWidth(470);
+        sub.setMaxWidth(450);
 
-        Button enterHeroBtn = new Button("Open PocketWallet  \u2192");
+        Button enterHeroBtn = new Button("Open PocketWallet");
         enterHeroBtn.getStyleClass().add("primary-btn");
         enterHeroBtn.setStyle("-fx-padding: 12 24 12 24; -fx-font-size: 14px;");
         UiMotion.addPressBounce(enterHeroBtn);
         enterHeroBtn.setOnAction(e -> enterAuth());
 
-        Button replayHeroBtn = new Button("Replay Intro");
+        Button replayHeroBtn = new Button("Replay");
         replayHeroBtn.getStyleClass().add("secondary-btn");
-        replayHeroBtn.setStyle("-fx-padding: 12 20 12 20; -fx-font-size: 13.5px;");
+        replayHeroBtn.setStyle("-fx-padding: 12 18 12 18; -fx-font-size: 13.5px;");
         UiMotion.addPressBounce(replayHeroBtn);
 
         HBox ctaRow = new HBox(12, enterHeroBtn, replayHeroBtn);
         ctaRow.setAlignment(Pos.CENTER_LEFT);
 
         HBox statsRow = new HBox(28,
-                metricBox("156 / 156", "Automated Java tests"),
-                metricBox("3D SubScene", "Hardware Phong lighting"),
-                metricBox("60 fps", "Spring choreography"));
+                metricBox("3 Categories", "Travel, Food & Misc"),
+                metricBox("4-Digit PIN", "Protected transfers"),
+                metricBox("Receipts", "Notes & CSV ledger"));
         VBox.setMargin(statsRow, new Insets(12, 0, 0, 0));
 
-        VBox leftCol = new VBox(18, topBadgeRow, h1, sub, ctaRow, statsRow);
+        VBox leftCol = new VBox(18, dial3D, h1, sub, ctaRow, statsRow);
         leftCol.setAlignment(Pos.CENTER_LEFT);
         leftCol.setMaxWidth(510);
         HBox.setHgrow(leftCol, Priority.ALWAYS);
@@ -320,23 +319,23 @@ public class VaultLandingView {
             selectTile.accept(0);
         };
 
-        Button replayBtn = new Button("Replay Wave");
+        Button replayBtn = new Button("Replay");
         replayBtn.getStyleClass().add("vault-flip-btn");
         replayBtn.setOnAction(e -> replayWave.run());
         replayHeroBtn.setOnAction(e -> replayWave.run());
 
-        Button reelBtn = new Button("Pause Reel");
+        Button reelBtn = new Button("Pause");
         reelBtn.getStyleClass().add("vault-flip-btn");
         reelBtn.setOnAction(e -> {
             reelPlaying[0] = !reelPlaying[0];
-            reelBtn.setText(reelPlaying[0] ? "Pause Reel" : "Play Reel");
+            reelBtn.setText(reelPlaying[0] ? "Pause" : "Play");
             if (reelTimeline != null) {
                 if (reelPlaying[0]) reelTimeline.play(); else reelTimeline.pause();
             }
         });
 
         final boolean[] isIso = {false};
-        Button isoBtn = new Button("3D Isometric Tilt");
+        Button isoBtn = new Button("Tilt");
         isoBtn.getStyleClass().add("vault-flip-btn");
         isoBtn.setOnAction(e -> {
             isIso[0] = !isIso[0];
