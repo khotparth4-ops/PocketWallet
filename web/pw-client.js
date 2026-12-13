@@ -1317,10 +1317,12 @@
   let local = null;
 
   async function api(method, path, body) {
+    const headers = { 'X-Requested-With': 'PocketWallet' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
     const res = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      headers,
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
     const data = await res.json().catch(() => ({}));

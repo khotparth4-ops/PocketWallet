@@ -1,6 +1,11 @@
-// PocketWallet Server-Side Domain Engine (100% parity with Core Java rules + scrypt PINs + Multi-User Sessions)
+// PocketWallet Server-Side Domain Engine (Hardened: async scrypt, IST timezone, CAS-safe invariants)
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import { getStorageMode } from './db.js';
+
+const scryptAsync = promisify(crypto.scrypt);
+const DEMO_IDS = new Set(['USR0001', 'USR0002', 'USR0003']);
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 export const LIMITS = {
   MIN_AMOUNT: 100,
@@ -19,7 +24,10 @@ export const LIMITS = {
   MAX_NAME_LENGTH: 40,
   MAX_TEXT_LENGTH: 50,
   MAX_NOTE_LENGTH: 100,
-  MAX_JARS_PER_STUDENT: 4
+  MAX_JARS_PER_STUDENT: 4,
+  MAX_CUSTOM_CATEGORIES: 10,
+  MAX_PENDING_REQUESTS: 15,
+  MAX_USERS: 200
 };
 
 const CATEGORIES = ['TRAVEL', 'FOOD', 'MISC'];
@@ -33,15 +41,15 @@ export class ApiError extends Error {
   }
 }
 
-// ---------- Crypto (Salted scrypt PIN hashing + SHA-256 session tokens) ----------
+// ---------- Crypto (Async salted scrypt PIN hashing + SHA-256 session tokens) ----------
 
-function hashPin(pin, salt = crypto.randomBytes(16).toString('hex')) {
-  const hash = crypto.scryptSync(String(pin), salt, 32).toString('hex');
-  return { salt, hash };
+async function hashPin(pin, salt = crypto.randomBytes(16).toString('hex')) {
+  const buf = await scryptAsync(String(pin), salt, 32);
+  return { salt, hash: buf.toString('hex') };
 }
 
-function verifyPinHash(pin, salt, expectedHash) {
-  const actual = crypto.scryptSync(String(pin), salt, 32);
+async function verifyPinHash(pin, salt, expectedHash) {
+  const actual = await scryptAsync(String(pin), salt, 32);
   const expected = Buffer.from(expectedHash, 'hex');
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
@@ -77,21 +85,28 @@ function formatType(type, categoryLabel) {
   }
 }
 
+function toIstDate(input) {
+  const d = input instanceof Date ? input : new Date(input);
+  if (isNaN(d.getTime())) return null;
+  return new Date(d.getTime() + IST_OFFSET_MS);
+}
+
 function formatShortDate(iso) {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return String(iso || '');
+  const d = toIstDate(iso);
+  if (!d) return String(iso || '');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
 
 function currentYearMonth() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const d = toIstDate(Date.now());
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 function yearMonthOf(iso) {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const d = toIstDate(iso);
+  if (!d) return currentYearMonth();
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 function parseRupees(str, allowZero = false) {
@@ -134,13 +149,27 @@ function validateText(s, field, maxLen = LIMITS.MAX_TEXT_LENGTH, optional = fals
     throw new ApiError(`${field} cannot be empty.`);
   }
   if (clean.length > maxLen) throw new ApiError(`${field} must be at most ${maxLen} characters.`);
+  if (/[\x00-\x1F\x7F]/.test(clean)) throw new ApiError(`${field} cannot contain control characters.`);
   return clean;
 }
 
 function receiptCodeOf(t) {
-  const d = new Date(t.timestamp);
-  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const d = toIstDate(t.timestamp) || toIstDate(Date.now());
+  const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
   return `PW-${ymd}-${t.txnId}`;
+}
+
+function assertCreditCapacity(user, paise, label = 'Wallet') {
+  if (!Number.isInteger(paise) || paise <= 0) throw new ApiError('Invalid credit amount.');
+  if (user.balancePaise + paise > LIMITS.MAX_WALLET_BALANCE) {
+    throw new ApiError(`${label} balance cannot exceed ${formatMoney(LIMITS.MAX_WALLET_BALANCE)}.`);
+  }
+}
+
+function maskPeerName(fullName) {
+  const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return parts[0] || 'User';
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
 
 function nextId(store, key, prefix, pad) {
@@ -148,8 +177,8 @@ function nextId(store, key, prefix, pad) {
   return `${prefix}${String(store.counters[key]).padStart(pad, '0')}`;
 }
 
-function makeUser({ userId, name, mobile, role, pin, parentId = null, walletId, balancePaise = 0, caps = {}, lowBalanceThreshold = 0, monthlyAllowancePaise = 0 }) {
-  const { salt, hash } = hashPin(pin);
+async function makeUser({ userId, name, mobile, role, pin, parentId = null, walletId, balancePaise = 0, caps = {}, lowBalanceThreshold = 0, monthlyAllowancePaise = 0 }) {
+  const { salt, hash } = await hashPin(pin);
   return {
     userId, name, mobile, role,
     pinSalt: salt, pinHash: hash,
@@ -159,20 +188,20 @@ function makeUser({ userId, name, mobile, role, pin, parentId = null, walletId, 
     oneMonthBoost: {},
     customCategories: [],
     lowBalanceThreshold, monthlyAllowancePaise, lastAllowanceMonth: null,
+    rollbackDemo: false,
     removed: false,
     inbox: [],
     privateNotes: {}
   };
 }
 
-export function createDemoStore() {
+export async function createDemoStore() {
   const now = Date.now();
   const ago = hrs => new Date(now - hrs * 3600000).toISOString();
   const store = {
     version: 1,
     updatedAt: new Date().toISOString(),
     counters: { user: 3, wallet: 3, txn: 7, req: 1, goal: 2, notif: 3 },
-    rollbackDemo: false,
     sessions: {},
     users: {},
     ledger: [],
@@ -180,14 +209,14 @@ export function createDemoStore() {
     goals: []
   };
 
-  const parent = makeUser({ userId: 'USR0001', name: 'Mr Sharma', mobile: '9876543210', role: 'PARENT', pin: '1234', walletId: 'WAL0001', balancePaise: 2000000 });
-  const aarav = makeUser({
+  const parent = await makeUser({ userId: 'USR0001', name: 'Mr Sharma', mobile: '9876543210', role: 'PARENT', pin: '1234', walletId: 'WAL0001', balancePaise: 2000000 });
+  const aarav = await makeUser({
     userId: 'USR0002', name: 'Aarav Sharma', mobile: '9123456780', role: 'STUDENT', pin: '1357',
     parentId: 'USR0001', walletId: 'WAL0002', balancePaise: 513000,
     caps: { TRAVEL: 200000, FOOD: 300000, MISC: 100000 },
     lowBalanceThreshold: 50000, monthlyAllowancePaise: 400000
   });
-  const diya = makeUser({
+  const diya = await makeUser({
     userId: 'USR0003', name: 'Diya Sharma', mobile: '9123456781', role: 'STUDENT', pin: '2468',
     parentId: 'USR0001', walletId: 'WAL0003', balancePaise: 95000,
     caps: { TRAVEL: 150000, FOOD: 200000, MISC: null },
@@ -340,7 +369,16 @@ function receiptTextOf(txn, viewer) {
   ].filter(Boolean).join('\n');
 }
 
-function verifyUserPin(store, user, rawPin) {
+function revokeUserSessions(store, userId, keepTokenHash = null) {
+  if (!store.sessions) return;
+  for (const [hash, sess] of Object.entries(store.sessions)) {
+    if (sess.userId === userId && hash !== keepTokenHash) {
+      delete store.sessions[hash];
+    }
+  }
+}
+
+async function verifyUserPin(store, user, rawPin) {
   if (user.locked) {
     if (user.role === 'PARENT' && user.lockedUntil && Date.now() >= new Date(user.lockedUntil).getTime()) {
       user.locked = false;
@@ -354,11 +392,12 @@ function verifyUserPin(store, user, rawPin) {
     }
   }
   const clean = validatePinFormat(rawPin, false);
-  if (!verifyPinHash(clean, user.pinSalt, user.pinHash)) {
+  if (!(await verifyPinHash(clean, user.pinSalt, user.pinHash))) {
     user.failedAttempts = (user.failedAttempts || 0) + 1;
     if (user.failedAttempts >= LIMITS.MAX_PIN_ATTEMPTS) {
       user.locked = true;
       if (user.role === 'PARENT') user.lockedUntil = new Date(Date.now() + LIMITS.PARENT_AUTO_UNLOCK_MINUTES * 60000).toISOString();
+      revokeUserSessions(store, user.userId);
       throw new ApiError('3 wrong PIN attempts. Account is now locked.', 400, { locked: true });
     }
     const left = LIMITS.MAX_PIN_ATTEMPTS - user.failedAttempts;
@@ -405,7 +444,7 @@ function buildState(store, user) {
     mode: 'server',
     storage: getStorageMode(),
     limits: LIMITS,
-    rollbackDemo: Boolean(store.rollbackDemo),
+    rollbackDemo: isParent ? Boolean(user.rollbackDemo) : false,
     user: {
       userId: user.userId,
       name: user.name,
@@ -479,7 +518,7 @@ function requireUser(store, sessionToken, role = null) {
 
 // ---------- Unified API Dispatcher (All 32 Endpoints) ----------
 
-export function dispatchApi(store, method, path, query, body, sessionToken) {
+export async function dispatchApi(store, method, path, query, body, sessionToken) {
   let mutated = false;
   let newSessionToken = null;
   let clearSession = false;
@@ -510,9 +549,9 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
     case '/api/auth/login': {
       const mob = validateMobile(body.mobile);
       const u = findByMobile(store, mob);
-      if (!u) throw new ApiError('No account found for that mobile number.');
+      if (!u) throw new ApiError('Invalid mobile number or PIN.');
       try {
-        verifyUserPin(store, u, body.pin);
+        await verifyUserPin(store, u, body.pin);
       } catch (ex) {
         mutated = true;
         throw Object.assign(ex, { _mutated: true });
@@ -524,13 +563,15 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
     }
 
     case '/api/auth/register': {
+      const activeUsers = Object.values(store.users).filter(u => !u.removed).length;
+      if (activeUsers >= LIMITS.MAX_USERS) throw new ApiError('Demo server user limit reached. Please contact admin.', 503);
       const name = validateName(body.name);
       const mobile = validateMobile(body.mobile);
       const pin = validatePinFormat(body.pin, true);
       if (findByMobile(store, mobile)) throw new ApiError('That mobile number is already registered.');
       const userId = nextId(store, 'user', 'USR', 4);
       const walletId = nextId(store, 'wallet', 'WAL', 4);
-      const p = makeUser({ userId, name, mobile, role: 'PARENT', pin, walletId });
+      const p = await makeUser({ userId, name, mobile, role: 'PARENT', pin, walletId });
       store.users[userId] = p;
       newSessionToken = createSession(store, userId);
       mutated = true;
@@ -549,31 +590,59 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/auth/change-pin': {
       const u = requireUser(store, sessionToken);
-      try { verifyUserPin(store, u, body.oldPin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, u, body.oldPin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const newPin = validatePinFormat(body.newPin, true);
-      if (verifyPinHash(newPin, u.pinSalt, u.pinHash)) throw new ApiError('New PIN must be different from your current PIN.');
-      const { salt, hash } = hashPin(newPin);
+      if (await verifyPinHash(newPin, u.pinSalt, u.pinHash)) throw new ApiError('New PIN must be different from your current PIN.');
+      const { salt, hash } = await hashPin(newPin);
       u.pinSalt = salt; u.pinHash = hash;
+      // Revoke all previous sessions across other devices and rotate current session
+      revokeUserSessions(store, u.userId);
+      newSessionToken = createSession(store, u.userId);
       mutated = true;
       return done({ state: buildState(store, u) });
     }
 
     case '/api/demo/reset': {
-      const fresh = createDemoStore();
-      Object.keys(store).forEach(k => delete store[k]);
-      Object.assign(store, fresh);
+      // Safe demo reset: restores ONLY built-in demo accounts (USR0001..USR0003) and
+      // preserves any real registered families so anonymous callers cannot wipe custom users.
+      const fresh = await createDemoStore();
+      const hasCustomUsers = Object.keys(store.users || {}).some(id => !DEMO_IDS.has(id));
+      if (!hasCustomUsers) {
+        const curVersion = store.version || 1;
+        Object.keys(store).forEach(k => delete store[k]);
+        Object.assign(store, fresh, { version: curVersion });
+        clearSession = true;
+      } else {
+        // Restore demo users (USR0001..USR0003) and demo records only
+        for (const id of DEMO_IDS) {
+          store.users[id] = fresh.users[id];
+          revokeUserSessions(store, id);
+        }
+        // Remove any children added specifically under demo parent USR0001
+        for (const [id, u] of Object.entries(store.users)) {
+          if (!DEMO_IDS.has(id) && u.parentId === 'USR0001') {
+            revokeUserSessions(store, id);
+            delete store.users[id];
+          }
+        }
+        const isDemoTxn = (t) => (t.fromUserId && DEMO_IDS.has(t.fromUserId)) || (t.toUserId && DEMO_IDS.has(t.toUserId));
+        store.ledger = [...fresh.ledger, ...store.ledger.filter(t => !isDemoTxn(t))];
+        store.requests = [...fresh.requests, ...store.requests.filter(r => !DEMO_IDS.has(r.studentId) && !DEMO_IDS.has(r.parentId))];
+        store.goals = [...fresh.goals, ...store.goals.filter(g => !DEMO_IDS.has(g.studentId))];
+        const caller = getSessionUser(store, sessionToken);
+        if (!caller || DEMO_IDS.has(caller.userId)) clearSession = true;
+      }
       mutated = true;
-      clearSession = true;
-      return done({ ok: true });
+      return done({ ok: true, scopedToDemo: hasCustomUsers });
     }
 
     // ---------- PARENT ENDPOINTS ----------
     case '/api/parent/add-money': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const paise = parseRupees(body.amount);
       if (paise > LIMITS.MAX_ADD_MONEY_PER_TXN) throw new ApiError('Maximum ₹50,000.00 per top-up.');
-      if (p.balancePaise + paise > LIMITS.MAX_WALLET_BALANCE) throw new ApiError('Wallet balance cannot exceed ₹2,00,000.00.');
+      assertCreditCapacity(p, paise, 'Wallet');
       p.balancePaise += paise;
       const txn = { txnId: nextId(store, 'txn', 'TXN', 4), type: 'ADD_MONEY', fromUserId: null, toUserId: p.userId, fromName: 'Bank Account', toName: p.name, amountPaise: paise, category: null, customCategory: null, payMethod: null, status: 'SUCCESS', note: 'Bank top-up', timestamp: new Date().toISOString() };
       store.ledger.push(txn);
@@ -584,13 +653,15 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
     case '/api/parent/add-child': {
       const p = requireUser(store, sessionToken, 'PARENT');
       if (getChildren(store, p.userId).length >= LIMITS.MAX_CHILDREN_PER_PARENT) throw new ApiError('Maximum of 5 child accounts reached.');
+      const activeUsers = Object.values(store.users).filter(u => !u.removed).length;
+      if (activeUsers >= LIMITS.MAX_USERS) throw new ApiError('Demo server user limit reached.', 503);
       const name = validateName(body.name);
       const mobile = validateMobile(body.mobile);
       const pin = validatePinFormat(body.pin, true);
       if (findByMobile(store, mobile)) throw new ApiError('Mobile number already in use.');
       const userId = nextId(store, 'user', 'USR', 4);
       const walletId = nextId(store, 'wallet', 'WAL', 4);
-      const child = makeUser({ userId, name, mobile, role: 'STUDENT', pin, parentId: p.userId, walletId });
+      const child = await makeUser({ userId, name, mobile, role: 'STUDENT', pin, parentId: p.userId, walletId });
       store.users[userId] = child;
       mutated = true;
       return done({ child: { userId, name, mobile, walletId }, state: buildState(store, p) });
@@ -598,7 +669,7 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/parent/rename-child': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const c = store.users[body.childId];
       if (!c || c.removed || c.parentId !== p.userId) throw new ApiError('Child not found.');
       c.name = validateName(body.newName);
@@ -608,18 +679,19 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/parent/remove-child': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const c = store.users[body.childId];
       if (!c || c.removed || c.parentId !== p.userId) throw new ApiError('Child not found.');
       const returnedPaise = c.balancePaise;
       if (returnedPaise > 0) {
-        if (p.balancePaise + returnedPaise > LIMITS.MAX_WALLET_BALANCE) throw new ApiError('Returning child balance would exceed parent wallet cap.');
+        assertCreditCapacity(p, returnedPaise, 'Parent wallet');
         p.balancePaise += returnedPaise;
         c.balancePaise = 0;
         store.ledger.push({ txnId: nextId(store, 'txn', 'TXN', 4), type: 'CHILD_REMOVED', fromUserId: c.userId, toUserId: p.userId, fromName: `${c.name} (removed)`, toName: p.name, amountPaise: returnedPaise, category: null, customCategory: null, payMethod: null, status: 'SUCCESS', note: 'Account closed balance return', timestamp: new Date().toISOString() });
       }
       c.removed = true;
       c.name = `${c.name} (removed)`;
+      revokeUserSessions(store, c.userId);
       for (const r of store.requests) {
         if (r.studentId === c.userId && r.status === 'PENDING') { r.status = 'REJECTED'; r.parentRemark = 'Account removed'; r.resolvedAt = new Date().toISOString(); }
       }
@@ -640,16 +712,16 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/parent/transfer': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const c = store.users[body.childId];
       if (!c || c.removed || c.parentId !== p.userId) throw new ApiError('Child not found.');
       const paise = parseRupees(body.amount);
       if (paise > LIMITS.MAX_TRANSFER_TO_CHILD_PER_TXN) throw new ApiError('Maximum ₹15,000.00 per child transfer.');
       if (paise > p.balancePaise) throw new ApiError('Insufficient parent balance.');
-      if (c.balancePaise + paise > LIMITS.MAX_WALLET_BALANCE) throw new ApiError('Exceeds child wallet maximum balance.');
+      assertCreditCapacity(c, paise, `${c.name}'s wallet`);
       const note = validateText(body.note, 'Note', LIMITS.MAX_TEXT_LENGTH, true) || 'Pocket money';
-      if (store.rollbackDemo) {
-        store.rollbackDemo = false;
+      if (p.rollbackDemo) {
+        p.rollbackDemo = false;
         store.ledger.push({ txnId: nextId(store, 'txn', 'TXN', 4), type: 'TRANSFER_TO_CHILD', fromUserId: p.userId, toUserId: c.userId, fromName: p.name, toName: c.name, amountPaise: paise, category: null, customCategory: null, payMethod: null, status: 'ROLLED_BACK', note: `${note} (simulated credit failure rolled back)`, timestamp: new Date().toISOString() });
         mutated = true;
         throw Object.assign(new ApiError('Simulated credit failure! Transfer rolled back and funds returned.'), { _mutated: true });
@@ -668,25 +740,39 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
       const c = store.users[body.childId];
       if (!c || c.removed || c.parentId !== p.userId) throw new ApiError('Child not found.');
       const caps = body.caps || {};
+      const nextCaps = { ...c.caps };
       for (const k of CATEGORIES) {
         const raw = caps[k];
-        if (raw === null || raw === undefined || String(raw).trim() === '') c.caps[k] = null;
-        else c.caps[k] = parseRupees(raw, false);
+        if (raw === null || raw === undefined || String(raw).trim() === '') nextCaps[k] = null;
+        else {
+          const val = parseRupees(raw, false);
+          if (val > LIMITS.MAX_WALLET_BALANCE) throw new ApiError(`${k} cap cannot exceed ${formatMoney(LIMITS.MAX_WALLET_BALANCE)}.`);
+          nextCaps[k] = val;
+        }
       }
-      c.lowBalanceThreshold = String(body.lowBalance ?? '').trim() === '' ? 0 : parseRupees(body.lowBalance, true);
-      c.monthlyAllowancePaise = String(body.monthlyAllowance ?? '').trim() === '' ? 0 : parseRupees(body.monthlyAllowance, true);
+      const nextLow = String(body.lowBalance ?? '').trim() === '' ? 0 : parseRupees(body.lowBalance, true);
+      const nextAllow = String(body.monthlyAllowance ?? '').trim() === '' ? 0 : parseRupees(body.monthlyAllowance, true);
+      if (nextLow > LIMITS.MAX_WALLET_BALANCE) throw new ApiError(`Low-balance threshold cannot exceed ${formatMoney(LIMITS.MAX_WALLET_BALANCE)}.`);
+      if (nextAllow > LIMITS.MAX_WALLET_BALANCE) throw new ApiError(`Monthly allowance cannot exceed ${formatMoney(LIMITS.MAX_WALLET_BALANCE)}.`);
+      c.caps = nextCaps;
+      c.lowBalanceThreshold = nextLow;
+      c.monthlyAllowancePaise = nextAllow;
       mutated = true;
       return done({ state: buildState(store, p) });
     }
 
     case '/api/parent/allowances/pay': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const ym = currentYearMonth();
       const due = getChildren(store, p.userId).filter(c => c.monthlyAllowancePaise > 0 && c.lastAllowanceMonth !== ym);
       if (!due.length) throw new ApiError('No monthly allowances are due this month.');
       const total = due.reduce((s, c) => s + c.monthlyAllowancePaise, 0);
       if (total > p.balancePaise) throw new ApiError(`Need ${formatMoney(total)} to pay all due allowances.`);
+      // Pre-validate every child's balance ceiling before any mutation (all-or-nothing atomicity)
+      for (const c of due) {
+        assertCreditCapacity(c, c.monthlyAllowancePaise, `${c.name}'s wallet`);
+      }
       for (const c of due) {
         p.balancePaise -= c.monthlyAllowancePaise;
         c.balancePaise += c.monthlyAllowancePaise;
@@ -700,14 +786,16 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/parent/rollback-demo': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      store.rollbackDemo = Boolean(body.enabled);
+      p.rollbackDemo = Boolean(body.enabled);
       mutated = true;
-      return done({ rollbackDemo: store.rollbackDemo, state: buildState(store, p) });
+      return done({ rollbackDemo: p.rollbackDemo, state: buildState(store, p) });
     }
 
     // ---------- REQUESTS ----------
     case '/api/requests/create': {
       const s = requireUser(store, sessionToken, 'STUDENT');
+      const pendingCount = store.requests.filter(r => r.studentId === s.userId && r.status === 'PENDING').length;
+      if (pendingCount >= LIMITS.MAX_PENDING_REQUESTS) throw new ApiError(`Maximum of ${LIMITS.MAX_PENDING_REQUESTS} pending requests reached.`);
       const paise = parseRupees(body.amount);
       if (paise > LIMITS.MAX_TRANSFER_TO_CHILD_PER_TXN) throw new ApiError('Maximum ₹15,000.00 per request.');
       const cat = CATEGORIES.includes(body.category) ? body.category : 'MISC';
@@ -721,12 +809,13 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/requests/approve': {
       const p = requireUser(store, sessionToken, 'PARENT');
-      try { verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, p, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const req = store.requests.find(r => r.requestId === body.requestId && r.parentId === p.userId);
       if (!req || req.status !== 'PENDING') throw new ApiError('Pending request not found.');
       const c = store.users[req.studentId];
       if (!c || c.removed) throw new ApiError('Student account no longer active.');
       if (req.amountPaise > p.balancePaise) throw new ApiError('Insufficient parent balance.');
+      assertCreditCapacity(c, req.amountPaise, `${c.name}'s wallet`);
       const remark = validateText(body.remark, 'Remark', LIMITS.MAX_TEXT_LENGTH, true);
       p.balancePaise -= req.amountPaise;
       c.balancePaise += req.amountPaise;
@@ -758,14 +847,16 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
     case '/api/student/lookup': {
       const s = requireUser(store, sessionToken, 'STUDENT');
       const mob = String(query.mobile || '').trim();
+      if (!/^[6-9][0-9]{9}$/.test(mob)) return done({ found: false, isSelf: false, name: null });
       const target = findByMobile(store, mob);
       if (!target) return done({ found: false, isSelf: false, name: null });
-      return done({ found: true, isSelf: target.userId === s.userId, name: target.name });
+      const sameFamily = target.userId === s.parentId || target.parentId === s.parentId || target.userId === s.userId;
+      return done({ found: true, isSelf: target.userId === s.userId, name: sameFamily ? target.name : maskPeerName(target.name) });
     }
 
     case '/api/student/pay': {
       const s = requireUser(store, sessionToken, 'STUDENT');
-      try { verifyUserPin(store, s, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
+      try { await verifyUserPin(store, s, body.pin); } catch (ex) { throw Object.assign(ex, { _mutated: true }); }
       const paise = parseRupees(body.amountRupeesStr ?? body.amount);
       if (paise > LIMITS.MAX_SPEND_PER_TXN) throw new ApiError('Maximum ₹5,000.00 per payment.');
       const cat = CATEGORIES.includes(body.category) ? body.category : 'MISC';
@@ -795,6 +886,8 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
       const peer = method === 'MOBILE' ? findByMobile(store, payeeRaw) : null;
       if (peer && peer.userId === s.userId) throw new ApiError('You cannot pay your own number.');
+      if (peer && peer.locked) throw new ApiError('Recipient wallet is currently locked.');
+      if (peer) assertCreditCapacity(peer, paise, 'Recipient wallet');
 
       s.balancePaise -= paise;
       let txn;
@@ -826,6 +919,9 @@ export function dispatchApi(store, method, path, query, body, sessionToken) {
 
     case '/api/student/custom-categories': {
       const s = requireUser(store, sessionToken, 'STUDENT');
+      if ((s.customCategories || []).length >= LIMITS.MAX_CUSTOM_CATEGORIES) {
+        throw new ApiError(`Maximum of ${LIMITS.MAX_CUSTOM_CATEGORIES} custom tags reached.`);
+      }
       const name = validateText(body.name, 'Tag', 20, false);
       if (s.customCategories.some(x => x.toLowerCase() === name.toLowerCase())) throw new ApiError('Tag already exists.');
       s.customCategories.push(name);

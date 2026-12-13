@@ -40,6 +40,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -49,6 +51,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
 
 /**
  * Zero-dependency Core Java HTTP server exposing PocketWallet3's real services
@@ -71,7 +75,10 @@ public class WebServer {
     private NoteService notes;
     private FamilyService family;
 
+    private final Map<String, String> sessions = new ConcurrentHashMap<>();
+    private final SecureRandom secureRandom = new SecureRandom();
     private String currentUserId;
+    private String pendingSetCookie;
 
     public WebServer(Path webRoot, Path fontsRoot, PersistenceService files) throws Exception {
         this.webRoot = webRoot.toAbsolutePath().normalize();
@@ -130,7 +137,7 @@ public class WebServer {
         server.createContext("/api/", app::handleApi);
         server.createContext("/fonts/", app::handleFonts);
         server.createContext("/", app::handleStatic);
-        server.setExecutor(null);
+        server.setExecutor(Executors.newFixedThreadPool(8));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop(0);
             app.shutdown();
@@ -231,23 +238,118 @@ public class WebServer {
 
     // ---------- REST JSON API Handler ----------
 
+    private static final String COOKIE_NAME = "pw_sid";
+
+    private String sha256Hex(String raw) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] dig = md.digest(raw.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(dig.length * 2);
+            for (byte b : dig) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private String issueSession(String userId) {
+        byte[] bytes = new byte[32];
+        secureRandom.nextBytes(bytes);
+        StringBuilder sb = new StringBuilder(64);
+        for (byte b : bytes) sb.append(String.format("%02x", b));
+        String token = sb.toString();
+        sessions.put(sha256Hex(token), userId);
+        return token;
+    }
+
+    private void revokeUserSessions(String userId) {
+        sessions.entrySet().removeIf(e -> userId.equals(e.getValue()));
+    }
+
+    private static String extractSessionCookie(HttpExchange ex) {
+        List<String> headers = ex.getRequestHeaders().get("Cookie");
+        if (headers == null) return null;
+        for (String h : headers) {
+            for (String part : h.split(";")) {
+                int eq = part.indexOf('=');
+                if (eq > 0 && COOKIE_NAME.equals(part.substring(0, eq).trim())) {
+                    return part.substring(eq + 1).trim();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String makeSessionCookie(String value, int maxAgeSec) {
+        return COOKIE_NAME + "=" + value + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + maxAgeSec;
+    }
+
     private void handleApi(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod();
         String path = ex.getRequestURI().getPath();
         Map<String, String> query = parseQuery(ex.getRequestURI().getRawQuery());
+        if ("POST".equalsIgnoreCase(method)) {
+            String ct = ex.getRequestHeaders().getFirst("Content-Type");
+            if (ct == null || !ct.toLowerCase().contains("application/json")) {
+                sendJson(ex, 403, mapOf("error", "POST requests must use Content-Type: application/json."));
+                return;
+            }
+            String origin = ex.getRequestHeaders().getFirst("Origin");
+            String host = ex.getRequestHeaders().getFirst("Host");
+            if (origin != null && host != null) {
+                try {
+                    java.net.URI u = java.net.URI.create(origin);
+                    String originHost = u.getHost() + (u.getPort() > 0 ? ":" + u.getPort() : "");
+                    if (!originHost.equalsIgnoreCase(host)) {
+                        sendJson(ex, 403, mapOf("error", "Cross-origin requests are not allowed."));
+                        return;
+                    }
+                } catch (Exception ignored) {
+                    sendJson(ex, 403, mapOf("error", "Invalid Origin header."));
+                    return;
+                }
+            }
+        }
+        String rawCookie = extractSessionCookie(ex);
+        String tokenHash = (rawCookie != null && !rawCookie.isEmpty()) ? sha256Hex(rawCookie) : null;
         try {
             Map<String, Object> body = "POST".equalsIgnoreCase(method)
                     ? parseJsonObject(readBoundedBody(ex))
                     : Collections.emptyMap();
-            Object resp = dispatch(method, path, query, body);
+            Object resp;
+            String setCookie;
+            synchronized (this) {
+                this.pendingSetCookie = null;
+                this.currentUserId = tokenHash != null ? sessions.get(tokenHash) : null;
+                if (this.currentUserId != null) {
+                    User cur = store.getUser(this.currentUserId);
+                    if (cur == null || cur.isLocked()) {
+                        if (tokenHash != null) sessions.remove(tokenHash);
+                        this.currentUserId = null;
+                    }
+                }
+                try {
+                    resp = dispatch(method, path, query, body, tokenHash);
+                    setCookie = this.pendingSetCookie;
+                } finally {
+                    this.currentUserId = null;
+                    this.pendingSetCookie = null;
+                }
+            }
+            if (setCookie != null) {
+                ex.getResponseHeaders().add("Set-Cookie", setCookie);
+            }
             sendJson(ex, 200, resp);
         } catch (AccountLockedException e) {
             persistAsync();
             synchronized (this) {
-                User u = currentUserId != null ? store.getUser(currentUserId) : null;
-                if (u != null && u.isLocked()) {
-                    TransactionService.simulateCreditFailure = false;
-                    currentUserId = null;
+                String uid = tokenHash != null ? sessions.get(tokenHash) : null;
+                if (uid != null) {
+                    User u = store.getUser(uid);
+                    if (u != null && u.isLocked()) {
+                        TransactionService.simulateCreditFailure = false;
+                        revokeUserSessions(uid);
+                    }
                 }
             }
             Map<String, Object> err = new LinkedHashMap<>();
@@ -260,13 +362,14 @@ public class WebServer {
             err.put("error", e.getMessage());
             sendJson(ex, 400, err);
         } catch (Exception e) {
+            System.err.println("[WebServer] Internal error on " + path + ": " + e.getMessage());
             Map<String, Object> err = new LinkedHashMap<>();
-            err.put("error", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+            err.put("error", "Internal server error.");
             sendJson(ex, 500, err);
         }
     }
 
-    private synchronized Object dispatch(String method, String path, Map<String, String> q, Map<String, Object> b) throws Exception {
+    private synchronized Object dispatch(String method, String path, Map<String, String> q, Map<String, Object> b, String tokenHash) throws Exception {
         switch (path) {
             case "/api/health": {
                 return mapOf("ok", true, "status", "UP", "mode", "server");
@@ -287,6 +390,7 @@ public class WebServer {
             case "/api/auth/login": {
                 User u = auth.login(str(b, "mobile"), str(b, "pin"));
                 currentUserId = u.getUserId();
+                pendingSetCookie = makeSessionCookie(issueSession(currentUserId), 30 * 24 * 3600);
                 persistAsync();
                 Map<String, Object> st = buildState();
                 return mapOf("user", st.get("user"), "state", st);
@@ -294,19 +398,24 @@ public class WebServer {
             case "/api/auth/register": {
                 Parent p = auth.registerParent(str(b, "name"), str(b, "mobile"), str(b, "pin"));
                 currentUserId = p.getUserId();
+                pendingSetCookie = makeSessionCookie(issueSession(currentUserId), 30 * 24 * 3600);
                 persistAsync();
                 Map<String, Object> st = buildState();
                 return mapOf("user", st.get("user"), "state", st);
             }
             case "/api/auth/logout": {
                 TransactionService.simulateCreditFailure = false;
+                if (tokenHash != null) sessions.remove(tokenHash);
                 currentUserId = null;
+                pendingSetCookie = makeSessionCookie("", 0);
                 persistAsync();
                 return mapOf("ok", true);
             }
             case "/api/demo/reset": {
                 TransactionService.simulateCreditFailure = false;
+                sessions.clear();
                 currentUserId = null;
+                pendingSetCookie = makeSessionCookie("", 0);
                 wireServices(DemoDataLoader.createDemoData());
                 persistAsync();
                 return mapOf("ok", true);
@@ -314,6 +423,8 @@ public class WebServer {
             case "/api/auth/change-pin": {
                 User u = requireUser(null);
                 auth.changePin(u, str(b, "oldPin"), str(b, "newPin"));
+                revokeUserSessions(u.getUserId());
+                pendingSetCookie = makeSessionCookie(issueSession(u.getUserId()), 30 * 24 * 3600);
                 persistAsync();
                 return mapOf("state", buildState());
             }

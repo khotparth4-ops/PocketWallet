@@ -1,0 +1,40 @@
+name: PocketWallet CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-web-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check serverless API and frontend
+        run: |
+          node --check web/api/router.js
+          node --check web/lib/db.js
+          node --check web/lib/engine.js
+          node --check web/pw-client.js
+          node --check web/app.js
+      - name: Run serverless engine & security test suite
+        run: node web/tests/security_and_engine.test.mjs
+
+  verify-java-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compile Core Java backend & run TestRunner
+        run: |
+          mkdir -p out
+          find src test -name "*.java" ! -path "src/ui/*" > sources.txt
+          javac -encoding UTF-8 -d out @sources.txt
+          java -cp out TestRunner
