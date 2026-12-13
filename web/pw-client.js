@@ -1243,7 +1243,11 @@
 
     exportHistoryCsv(filters) {
       const { transactions } = this.getHistory(filters);
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const esc = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const rows = ['Txn ID,Receipt No,Date,Type,From,To/Merchant,Category,Amount,Status,Details'];
       for (const t of transactions) {
         rows.push([
@@ -1442,7 +1446,11 @@
     async exportHistoryCsv(filters = {}) {
       if (!useServer) return getLocal().exportHistoryCsv(filters);
       const { transactions } = await this.getHistory(filters);
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const esc = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const rows = ['Txn ID,Receipt No,Date,Type,From,To/Merchant,Category,Amount,Status,Details'];
       for (const t of transactions) {
         rows.push([

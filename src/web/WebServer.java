@@ -150,7 +150,33 @@ public class WebServer {
 
     // ---------- Static & Font Handlers ----------
 
+    private static final int MAX_BODY_BYTES = 65536;
+
+    private static void addSecurityHeaders(HttpExchange ex) {
+        ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        ex.getResponseHeaders().set("X-Frame-Options", "DENY");
+        ex.getResponseHeaders().set("Referrer-Policy", "no-referrer");
+        ex.getResponseHeaders().set("Content-Security-Policy",
+                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; frame-ancestors 'none'");
+    }
+
+    private static String readBoundedBody(HttpExchange ex) throws IOException {
+        java.io.InputStream in = ex.getRequestBody();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int total = 0, n;
+        while ((n = in.read(buf)) != -1) {
+            total += n;
+            if (total > MAX_BODY_BYTES) {
+                throw new IllegalArgumentException("Request body too large.");
+            }
+            out.write(buf, 0, n);
+        }
+        return out.toString(StandardCharsets.UTF_8);
+    }
+
     private void handleFonts(HttpExchange ex) throws IOException {
+        addSecurityHeaders(ex);
         String rel = ex.getRequestURI().getPath().substring("/fonts/".length());
         if (rel.contains("..") || rel.contains("/") || rel.contains("\\")) {
             sendText(ex, 403, "text/plain", "Forbidden");
@@ -163,12 +189,13 @@ public class WebServer {
         }
         byte[] bytes = Files.readAllBytes(p);
         ex.getResponseHeaders().set("Content-Type", "font/ttf");
-        ex.getResponseHeaders().set("Cache-Control", "public, max-age=86400");
+        ex.getResponseHeaders().set("Cache-Control", "public, max-age=31536000, immutable");
         ex.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = ex.getResponseBody()) { os.write(bytes); }
     }
 
     private void handleStatic(HttpExchange ex) throws IOException {
+        addSecurityHeaders(ex);
         String path = ex.getRequestURI().getPath();
         if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
         if (path.endsWith("/")) path = path + "index.html";
@@ -210,7 +237,7 @@ public class WebServer {
         Map<String, String> query = parseQuery(ex.getRequestURI().getRawQuery());
         try {
             Map<String, Object> body = "POST".equalsIgnoreCase(method)
-                    ? parseJsonObject(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8))
+                    ? parseJsonObject(readBoundedBody(ex))
                     : Collections.emptyMap();
             Object resp = dispatch(method, path, query, body);
             sendJson(ex, 200, resp);
@@ -241,6 +268,9 @@ public class WebServer {
 
     private synchronized Object dispatch(String method, String path, Map<String, String> q, Map<String, Object> b) throws Exception {
         switch (path) {
+            case "/api/health": {
+                return mapOf("ok", true, "status", "UP", "mode", "server");
+            }
             case "/api/init": {
                 Map<String, Object> res = new LinkedHashMap<>();
                 res.put("mode", "server");
@@ -785,6 +815,7 @@ public class WebServer {
     }
 
     private static void sendText(HttpExchange ex, int status, String ct, String body) throws IOException {
+        addSecurityHeaders(ex);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", ct + "; charset=utf-8");
         ex.sendResponseHeaders(status, bytes.length);
@@ -792,6 +823,7 @@ public class WebServer {
     }
 
     private static void sendJson(HttpExchange ex, int status, Object obj) throws IOException {
+        addSecurityHeaders(ex);
         byte[] bytes = toJson(obj).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         ex.getResponseHeaders().set("Cache-Control", "no-store");
@@ -860,21 +892,28 @@ public class WebServer {
     }
 
     private static final class JsonParser {
+        private static final int MAX_DEPTH = 32;
         private final String s;
         private int i;
+        private int depth;
         JsonParser(String s) { this.s = s; }
         private void ws() { while (i < s.length() && Character.isWhitespace(s.charAt(i))) i++; }
         Object parseValue() {
-            ws();
-            if (i >= s.length()) return null;
-            char c = s.charAt(i);
-            if (c == '{') return parseObj();
-            if (c == '[') return parseArr();
-            if (c == '"') return parseStr();
-            if (c == 't') { i += 4; return Boolean.TRUE; }
-            if (c == 'f') { i += 5; return Boolean.FALSE; }
-            if (c == 'n') { i += 4; return null; }
-            return parseNum();
+            if (++depth > MAX_DEPTH) throw new IllegalArgumentException("JSON nesting too deep.");
+            try {
+                ws();
+                if (i >= s.length()) return null;
+                char c = s.charAt(i);
+                if (c == '{') return parseObj();
+                if (c == '[') return parseArr();
+                if (c == '"') return parseStr();
+                if (c == 't' && s.startsWith("true", i)) { i += 4; return Boolean.TRUE; }
+                if (c == 'f' && s.startsWith("false", i)) { i += 5; return Boolean.FALSE; }
+                if (c == 'n' && s.startsWith("null", i)) { i += 4; return null; }
+                return parseNum();
+            } finally {
+                depth--;
+            }
         }
         private Map<String, Object> parseObj() {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -883,6 +922,7 @@ public class WebServer {
             if (i < s.length() && s.charAt(i) == '}') { i++; return m; }
             while (i < s.length()) {
                 ws();
+                if (i >= s.length() || s.charAt(i) != '"') throw new IllegalArgumentException("Malformed JSON object key.");
                 String k = parseStr();
                 ws();
                 if (i < s.length() && s.charAt(i) == ':') i++;
@@ -891,7 +931,7 @@ public class WebServer {
                 ws();
                 if (i < s.length() && s.charAt(i) == ',') { i++; continue; }
                 if (i < s.length() && s.charAt(i) == '}') { i++; break; }
-                break;
+                throw new IllegalArgumentException("Malformed JSON object.");
             }
             return m;
         }
@@ -905,11 +945,12 @@ public class WebServer {
                 ws();
                 if (i < s.length() && s.charAt(i) == ',') { i++; continue; }
                 if (i < s.length() && s.charAt(i) == ']') { i++; break; }
-                break;
+                throw new IllegalArgumentException("Malformed JSON array.");
             }
             return list;
         }
         private String parseStr() {
+            if (i >= s.length() || s.charAt(i) != '"') throw new IllegalArgumentException("Expected JSON string.");
             i++; // "
             StringBuilder sb = new StringBuilder();
             while (i < s.length()) {
@@ -927,6 +968,7 @@ public class WebServer {
                         case 'r': sb.append('\r'); break;
                         case 't': sb.append('\t'); break;
                         case 'u':
+                            if (i + 4 > s.length()) throw new IllegalArgumentException("Invalid unicode escape.");
                             sb.append((char) Integer.parseInt(s.substring(i, i + 4), 16));
                             i += 4;
                             break;
@@ -936,12 +978,13 @@ public class WebServer {
                     sb.append(c);
                 }
             }
-            return sb.toString();
+            throw new IllegalArgumentException("Unterminated JSON string.");
         }
         private Number parseNum() {
             int start = i;
             while (i < s.length() && "0123456789+-.eE".indexOf(s.charAt(i)) >= 0) i++;
             String tok = s.substring(start, i);
+            if (tok.isEmpty()) throw new IllegalArgumentException("Invalid JSON token.");
             if (tok.contains(".") || tok.contains("e") || tok.contains("E")) return Double.parseDouble(tok);
             return Long.parseLong(tok);
         }

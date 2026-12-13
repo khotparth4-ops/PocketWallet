@@ -446,8 +446,8 @@ body.kb-open .ios-tabbar { display: none; }
   border: 1px solid rgba(223, 192, 136, 0.36);
   background: rgba(223, 192, 136, 0.12);
   color: var(--pass-gold);
-  border-radius: 99px; padding: 4px 11px; min-height: 30px;
-  font: 600 0.75rem var(--font-sans); cursor: pointer;
+  border-radius: 99px; padding: 6px 14px; min-height: 38px;
+  font: 600 0.78rem var(--font-sans); cursor: pointer;
   transition: background 150ms ease, transform 120ms ease;
 }
 .pw-flip-pill:hover { background: rgba(223, 192, 136, 0.22); }

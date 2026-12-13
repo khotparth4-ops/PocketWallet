@@ -116,6 +116,11 @@
     const lbl = S.theme === 'dark' ? 'Light' : 'Dark';
     if ($('#auth-theme')) $('#auth-theme').textContent = lbl;
     if ($('#vl-theme')) $('#vl-theme').textContent = lbl;
+    const mc = $('#meta-theme-color');
+    if (mc) {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-grouped').trim();
+      if (bg) mc.setAttribute('content', bg);
+    }
   }
 
   let bannerTimer = null;
@@ -773,12 +778,16 @@
       <button type="button" class="ios-secondary-btn" id="rq-rej" style="margin-top:10px;color:var(--red)">Decline Request</button>
     `, (body) => {
       $('#rq-app', body).onclick = async () => {
-        try { const res = await PW.approveRequest(reqId, $('#rq-rem', body).value, Boolean($('#rq-rc', body)?.checked), $('#rq-pin', body).value); S.state = res.state; closeSheet(); banner('Request approved'); renderApp(); openReceiptSheet(res.txn.txnId); }
-        catch (ex) { if (ex.locked) { closeSheet(); S.state = null; banner(ex.message); render(); return; } const e = $('#rq-e', body); e.textContent = ex.message; e.hidden = false; }
+        await withBusy($('#rq-app', body), 'Approving', async () => {
+          try { const res = await PW.approveRequest(reqId, $('#rq-rem', body).value, Boolean($('#rq-rc', body)?.checked), $('#rq-pin', body).value); S.state = res.state; closeSheet(); banner('Request approved'); renderApp(); openReceiptSheet(res.txn.txnId); }
+          catch (ex) { if (ex.locked) { closeSheet(); S.state = null; banner(ex.message); render(); return; } const e = $('#rq-e', body); e.textContent = ex.message; e.hidden = false; }
+        });
       };
       $('#rq-rej', body).onclick = async () => {
-        try { S.state = (await PW.rejectRequest(reqId, $('#rq-rem', body).value)).state; closeSheet(); banner('Request declined'); renderApp(); }
-        catch (ex) { const e = $('#rq-e', body); e.textContent = ex.message; e.hidden = false; }
+        await withBusy($('#rq-rej', body), 'Declining', async () => {
+          try { S.state = (await PW.rejectRequest(reqId, $('#rq-rem', body).value)).state; closeSheet(); banner('Request declined'); renderApp(); }
+          catch (ex) { const e = $('#rq-e', body); e.textContent = ex.message; e.hidden = false; }
+        });
       };
     });
   }
@@ -951,7 +960,12 @@
       ${st.savingsJars.length < 4 ? '<button type="button" class="ios-primary-btn" id="jr-add">New Savings Jar</button>' : ''}`}
     `;
     const openNew = () => openSheet('New Savings Jar', '<button type="button" class="ios-text-btn bold" id="nj-go">Create</button>', `<div id="nj-e" class="ios-inline-err" hidden></div><form id="nj-f"><div class="ios-group"><label class="ios-field-row"><span class="ios-field-lbl">Title</span><input id="nj-t" maxlength="24" placeholder="Headphones" required></label><label class="ios-field-row"><span class="ios-field-lbl">Target ₹</span><input id="nj-a" inputmode="decimal" placeholder="2500" required></label></div></form>`, (body, right) => {
-      const go = async () => { try { S.state = (await PW.createJar($('#nj-t', body).value, $('#nj-a', body).value, 'travel')).state; closeSheet(); banner('Jar created'); renderApp(); } catch (ex) { const e = $('#nj-e', body); e.textContent = ex.message; e.hidden = false; } };
+      const go = async () => {
+        await withBusy($('#nj-go', right), 'Saving', async () => {
+          try { S.state = (await PW.createJar($('#nj-t', body).value, $('#nj-a', body).value, 'travel')).state; closeSheet(); banner('Jar created'); renderApp(); }
+          catch (ex) { const e = $('#nj-e', body); e.textContent = ex.message; e.hidden = false; }
+        });
+      };
       $('#nj-go', right).onclick = go; $('#nj-f', body).onsubmit = ev => { ev.preventDefault(); go(); };
     });
     if ($('#jr-add')) $('#jr-add').onclick = openNew;
@@ -965,8 +979,8 @@
         <div class="ios-action-row" style="margin-top:12px"><button type="button" class="ios-pill-cta primary" id="ja-add">Set Aside</button><button type="button" class="ios-pill-cta" id="ja-sub">Withdraw</button></div>
         <button type="button" class="ios-secondary-btn" id="ja-del" style="margin-top:14px;color:var(--red)">Delete Jar</button>
       `, (body) => {
-        $('#ja-add', body).onclick = async () => { try { const r = await PW.adjustJar(j.goalId, $('#ja-v', body).value); S.state = r.state; closeSheet(); banner(`Set aside ${PW.formatMoney(r.actualDeltaPaise)}`); renderApp(); } catch (ex) { const e = $('#ja-e', body); e.textContent = ex.message; e.hidden = false; } };
-        $('#ja-sub', body).onclick = async () => { try { const r = await PW.adjustJar(j.goalId, '-' + $('#ja-v', body).value); S.state = r.state; closeSheet(); banner(`Withdrew ${PW.formatMoney(-r.actualDeltaPaise)}`); renderApp(); } catch (ex) { const e = $('#ja-e', body); e.textContent = ex.message; e.hidden = false; } };
+        $('#ja-add', body).onclick = async () => { await withBusy($('#ja-add', body), 'Saving', async () => { try { const r = await PW.adjustJar(j.goalId, $('#ja-v', body).value); S.state = r.state; closeSheet(); banner(`Set aside ${PW.formatMoney(r.actualDeltaPaise)}`); renderApp(); } catch (ex) { const e = $('#ja-e', body); e.textContent = ex.message; e.hidden = false; } }); };
+        $('#ja-sub', body).onclick = async () => { await withBusy($('#ja-sub', body), 'Moving', async () => { try { const r = await PW.adjustJar(j.goalId, '-' + $('#ja-v', body).value); S.state = r.state; closeSheet(); banner(`Withdrew ${PW.formatMoney(-r.actualDeltaPaise)}`); renderApp(); } catch (ex) { const e = $('#ja-e', body); e.textContent = ex.message; e.hidden = false; } }); };
         $('#ja-del', body).onclick = () => { closeSheet(); confirmDestructive(`Delete "${j.title}"?`, 'Money stays free in your wallet.', 'Delete Jar', async () => { S.state = (await PW.removeJar(j.goalId)).state; banner('Jar deleted'); renderApp(); }); };
       });
     });
@@ -987,7 +1001,7 @@
       ${st.myRequests.length ? `<div class="ios-group">${st.myRequests.map(r => `<button type="button" class="ios-row-btn" ${r.payoutTxnId ? `data-txn="${E(r.payoutTxnId)}"` : 'disabled'}><span class="ios-row-main"><strong>${E(r.category)} · ${E(r.status)}</strong><span class="ios-row-sub">${E(r.reason)}${r.parentRemark ? ` · "${E(r.parentRemark)}"` : ''}</span></span><span class="ios-row-trailing"><strong class="num">${PW.formatMoney(r.amountPaise)}</strong>${r.payoutTxnId ? '<span class="ios-chev">›</span>' : ''}</span></button>`).join('')}</div>` : '<div class="ios-empty"><p>No requests yet.</p></div>'}
     `;
     $$('[data-q]', main).forEach(b => b.onclick = () => { $('#sr-a').value = b.dataset.q; });
-    $('#sr-f').onsubmit = async ev => { ev.preventDefault(); $('#sr-e').hidden = true; try { S.state = (await PW.createRequest($('#sr-a').value, $('#sr-c').value, $('#sr-r').value)).state; banner('Request sent'); renderApp(); } catch (ex) { $('#sr-e').textContent = ex.message; $('#sr-e').hidden = false; } };
+    $('#sr-f').onsubmit = async ev => { ev.preventDefault(); $('#sr-e').hidden = true; await withBusy($('#sr-f button[type="submit"]', main), 'Sending', async () => { try { S.state = (await PW.createRequest($('#sr-a').value, $('#sr-c').value, $('#sr-r').value)).state; banner('Request sent'); renderApp(); } catch (ex) { $('#sr-e').textContent = ex.message; $('#sr-e').hidden = false; } }); };
     $$('[data-txn]', main).forEach(b => b.onclick = () => openReceiptSheet(b.dataset.txn));
   }
 
