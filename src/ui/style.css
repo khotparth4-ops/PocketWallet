@@ -1,0 +1,1034 @@
+/*
+ * PocketWallet - Obsidian Vault & Brushed Platinum Palette (JavaFX 3D & Motion Edition)
+ * Dark Mode (.dark, default): Obsidian Vault ("#090A0D" canvas, "#13161D" chassis, "#2ED194" Emerald, "#DFC088" Champagne Titanium)
+ * Light Mode:                 Brushed Platinum ("#EDEEF2" canvas, "#FFFFFF" chassis, "#0D7A54" Emerald, "#8A6522" Gold)
+ * Typography: Fraunces (display numerals) · Inter (hardware UI) · JetBrains Mono (vault serials & codes)
+ */
+
+.root,
+.dialog-pane {
+    /* Light Mode: Brushed Platinum & Porcelain Vault */
+    -bg-canvas: #edeef2;
+    -bg-surface: #ffffff;
+    -bg-surface-alt: #f4f5f8;
+    -bg-input: #f8f9fb;
+
+    -bg-sidebar: #e3e5ec;
+    -bg-sidebar-elev: #d7dae4;
+    -border-subtle: #d2d6e0;
+    -border-sidebar: #c5cad6;
+
+    -text-primary: #111318;
+    -text-secondary: #353b48;
+    -text-muted: #525a6b;
+    -text-sidebar: #111318;
+    -text-sidebar-muted: #525a6b;
+    -sidebar-active-bg: #ffffff;
+    -sidebar-active-text: #0d7a54;
+
+    -accent: #0d7a54;
+    -accent-hover: #0a6344;
+    -accent-text: #ffffff;
+    -accent-soft: rgba(13, 122, 84, 0.14);
+
+    -bg-hero: linear-gradient(to bottom right, #161922, #0b0d12);
+    -bg-hero-elev: rgba(255, 255, 255, 0.08);
+    -border-hero: rgba(223, 192, 136, 0.42);
+    -text-on-hero: #f5f6f8;
+    -text-hero-muted: #a8b1c2;
+    -hero-accent: #2ed194;
+    -hero-accent-hover: #42e0a4;
+    -hero-accent-text: #061d14;
+
+    -btn-primary: #0d7a54;
+    -btn-primary-hover: #0a6344;
+    -btn-primary-text: #ffffff;
+
+    -cat-travel: #0f678a;
+    -cat-food: #a85408;
+    -cat-misc: #633d8e;
+    -bar-spent: #0d7a54;
+    -bar-cap: #8a6522;
+    -track-bg: #dfe2ea;
+
+    -ok: #0e7a4e;
+    -ok-bg: #e1f4ec;
+    -warn: #a85408;
+    -warn-bg: #faeedc;
+    -danger: #b82330;
+    -danger-bg: #fbe4e6;
+
+    -fx-font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-background-color: -bg-canvas;
+    -fx-text-fill: -text-primary;
+}
+
+.root.dark,
+.dialog-pane.dark {
+    /* Dark Mode (Default): Deep Obsidian Vault Hardware & Champagne/Emerald Metallurgy */
+    -bg-canvas: #090a0d;
+    -bg-surface: #13161d;
+    -bg-surface-alt: #181c26;
+    -bg-input: #0d0f14;
+
+    -bg-sidebar: #0e1016;
+    -bg-sidebar-elev: #171b24;
+    -border-subtle: #242936;
+    -border-sidebar: #1e222e;
+
+    -text-primary: #f4f5f8;
+    -text-secondary: #c4cbd9;
+    -text-muted: #8f99ac;
+    -text-sidebar: #f4f5f8;
+    -text-sidebar-muted: #8f99ac;
+    -sidebar-active-bg: rgba(46, 209, 148, 0.14);
+    -sidebar-active-text: #2ed194;
+
+    -accent: #2ed194;
+    -accent-hover: #45dfa4;
+    -accent-text: #061d14;
+    -accent-soft: rgba(46, 209, 148, 0.16);
+
+    -bg-hero: linear-gradient(to bottom right, #161a24, #0c0e14);
+    -bg-hero-elev: rgba(255, 255, 255, 0.06);
+    -border-hero: rgba(223, 192, 136, 0.36);
+    -text-on-hero: #f7f8fa;
+    -text-hero-muted: #9ca6b9;
+    -hero-accent: #2ed194;
+    -hero-accent-hover: #45dfa4;
+    -hero-accent-text: #061d14;
+
+    -btn-primary: #2ed194;
+    -btn-primary-hover: #45dfa4;
+    -btn-primary-text: #061d14;
+
+    -cat-travel: #5ecbf2;
+    -cat-food: #f5ac58;
+    -cat-misc: #c5a0f0;
+    -bar-spent: #2ed194;
+    -bar-cap: #dfc088;
+    -track-bg: #1c202c;
+
+    -ok: #3cd89c;
+    -ok-bg: rgba(60, 216, 156, 0.14);
+    -warn: #dfc088;
+    -warn-bg: rgba(223, 192, 136, 0.16);
+    -danger: #f67c85;
+    -danger-bg: rgba(246, 124, 133, 0.22);
+
+    -fx-background-color: -bg-canvas;
+    -fx-text-fill: -text-primary;
+}
+
+/* Vault Hardware Tray & Squircle Icon Matrix (JavaFX 3D Showcase) */
+.vault-tray {
+    -fx-background-color: rgba(8, 10, 14, 0.72);
+    -fx-border-color: rgba(223, 192, 136, 0.24);
+    -fx-border-width: 1px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.65), 10, 0.1, 0, 2);
+}
+
+.vault-tile {
+    -fx-background-color: #141821;
+    -fx-border-color: #2b3142;
+    -fx-border-width: 1.1px;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 12, 0, 0, 4);
+}
+
+.vault-tile-active {
+    -fx-background-color: #1a2130;
+    -fx-border-color: #dfc088;
+    -fx-border-width: 1.4px;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(223, 192, 136, 0.25), 16, 0, 0, 5);
+}
+
+.vault-flip-btn {
+    -fx-background-color: rgba(223, 192, 136, 0.12);
+    -fx-border-color: rgba(223, 192, 136, 0.38);
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-text-fill: #dfc088;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 12 4 12;
+    -fx-cursor: hand;
+}
+.vault-flip-btn:hover {
+    -fx-background-color: rgba(223, 192, 136, 0.22);
+}
+
+.label, .button, .text-field, .password-field {
+    -fx-font-smoothing-type: gray;
+}
+
+.label {
+    -fx-text-fill: -text-primary;
+}
+
+/* ==================== LOGIN SCREEN ==================== */
+.login-page {
+    -fx-background-color: -bg-canvas;
+}
+
+.login-brand-panel {
+    -fx-background-color: -bg-hero;
+}
+
+.login-brand {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-on-hero;
+}
+
+.login-subtitle {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -text-hero-muted;
+}
+
+.demo-chip-btn {
+    -fx-background-color: -bg-hero-elev;
+    -fx-border-color: -border-hero;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-text-fill: -text-on-hero;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 14 5 14;
+    -fx-cursor: hand;
+}
+
+.demo-chip-btn:hover {
+    -fx-border-color: -hero-accent;
+    -fx-text-fill: -hero-accent;
+}
+
+.segmented-bar {
+    -fx-background-color: -bg-surface-alt;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 4px;
+}
+
+.seg-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-secondary;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14 8 14;
+    -fx-background-radius: 7px;
+    -fx-cursor: hand;
+}
+
+.seg-btn-active {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-primary;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 7px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14 8 14;
+    -fx-background-radius: 7px;
+}
+
+/* ==================== SIDEBAR & TOP BAR ==================== */
+.sidebar {
+    -fx-background-color: -bg-sidebar;
+    -fx-border-color: transparent -border-sidebar transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.sidebar-brand {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-sidebar;
+}
+
+.avatar-circle {
+    -fx-background-color: -accent;
+    -fx-background-radius: 999px;
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-max-width: 38px;
+    -fx-max-height: 38px;
+}
+
+.avatar-text {
+    -fx-text-fill: -accent-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.sidebar-user {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-sidebar;
+}
+
+.role-badge {
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
+    -fx-font-size: 10px;
+    -fx-text-fill: -accent;
+    -fx-font-weight: bold;
+}
+
+.sidebar-balance-box {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-sidebar;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 11 13 11 13;
+    -fx-effect: dropshadow(gaussian, rgba(37, 52, 79, 0.06), 8, 0, 0, 2);
+}
+
+.sidebar-balance-title {
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
+    -fx-font-size: 9.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-sidebar-muted;
+}
+
+.sidebar-balance-value {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-sidebar;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-sidebar-muted;
+    -fx-font-size: 13px;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.nav-btn:hover {
+    -fx-background-color: -bg-sidebar-elev;
+    -fx-text-fill: -text-sidebar;
+}
+
+.nav-btn-active {
+    -fx-background-color: -sidebar-active-bg;
+    -fx-text-fill: -sidebar-active-text;
+    -fx-border-color: transparent transparent transparent -accent;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 0 8 8 0;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 9 12 9 9;
+    -fx-background-radius: 0 8 8 0;
+    -fx-cursor: hand;
+}
+
+.logout-btn {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-sidebar;
+    -fx-border-color: -border-sidebar;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px;
+    -fx-cursor: hand;
+}
+
+.logout-btn:hover {
+    -fx-background-color: -accent;
+    -fx-border-color: -accent;
+    -fx-text-fill: -accent-text;
+}
+
+.top-bar {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: transparent transparent -border-subtle transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 28 12 28;
+}
+
+.top-bar-title {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.icon-btn {
+    -fx-background-color: -bg-surface-alt;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 12 7 12;
+    -fx-cursor: hand;
+}
+
+.icon-btn:hover {
+    -fx-border-color: -accent;
+    -fx-text-fill: -accent;
+}
+
+/* ==================== MAIN CONTENT & CARDS ==================== */
+.content-scroll, .scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: -bg-canvas;
+    -fx-background: -bg-canvas;
+    -fx-border-color: transparent;
+}
+
+.page-title {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.section-title {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.field-label {
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-secondary;
+}
+
+.muted-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+
+.error-text {
+    -fx-text-fill: -danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.metric-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 14px;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(37, 52, 79, 0.07), 12, 0, 0, 3);
+}
+
+.bento-tile {
+    -fx-background-color: -bg-surface-alt;
+    -fx-background-radius: 11px;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 11px;
+}
+.bento-tile:hover {
+    -fx-border-color: -accent;
+}
+
+.hero-card {
+    -fx-background-color: -bg-hero;
+    -fx-background-radius: 14px;
+    -fx-border-color: -border-hero;
+    -fx-border-radius: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(20, 29, 46, 0.18), 16, 0, 0, 5);
+}
+.hero-card:hover {
+    -fx-border-color: -hero-accent;
+    -fx-effect: dropshadow(gaussian, rgba(20, 29, 46, 0.28), 22, 0, 0, 7);
+}
+
+.hero-eyebrow {
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -hero-accent;
+}
+
+.hero-amount {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-on-hero;
+}
+
+.hero-sub {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -text-hero-muted;
+}
+
+.hero-cta {
+    -fx-background-color: -hero-accent;
+    -fx-text-fill: -hero-accent-text;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.hero-cta:hover { -fx-background-color: -hero-accent-hover; }
+
+.hero-ghost {
+    -fx-background-color: -bg-hero-elev;
+    -fx-text-fill: -text-on-hero;
+    -fx-border-color: -border-hero;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 16 9 16;
+    -fx-cursor: hand;
+}
+.hero-ghost:hover {
+    -fx-border-color: -hero-accent;
+    -fx-text-fill: -hero-accent;
+}
+
+.card-unread {
+    -fx-background-color: -accent-soft;
+    -fx-background-radius: 12px;
+    -fx-border-color: -accent;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
+}
+
+/* KPI Cards: Hairline surface + subtle semantic left accent */
+.bento-primary {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -border-subtle -border-subtle -border-subtle -accent;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 12px;
+}
+
+.bento-travel {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -border-subtle -border-subtle -border-subtle -cat-travel;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 12px;
+}
+
+.bento-food {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -border-subtle -border-subtle -border-subtle -cat-misc;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-radius: 12px;
+}
+
+/* ==================== CHARTS ==================== */
+.chart-title {
+    -fx-font-family: "Fraunces", "Georgia", serif;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-horizontal-grid-lines, .chart-vertical-grid-lines {
+    -fx-stroke: -border-subtle;
+}
+
+.axis {
+    -fx-tick-label-fill: -text-muted;
+}
+
+.axis-label {
+    -fx-text-fill: -text-muted;
+}
+
+.swatch-travel { -fx-background-color: -cat-travel; -fx-background-radius: 3px; }
+.swatch-food   { -fx-background-color: -cat-food;   -fx-background-radius: 3px; }
+.swatch-misc   { -fx-background-color: -cat-misc;   -fx-background-radius: 3px; }
+.swatch-spent  { -fx-background-color: -bar-spent;  -fx-background-radius: 3px; }
+.swatch-cap    { -fx-background-color: -bar-cap;    -fx-background-radius: 3px; }
+
+/* High specificity beats JavaFX modena .default-colorX.chart-pie defaults */
+.chart .chart-pie {
+    -fx-border-color: -bg-surface;
+    -fx-border-width: 1.5px;
+}
+
+.chart .chart-pie.pie-travel,
+.chart .default-color0.chart-pie.pie-travel,
+.chart .default-color1.chart-pie.pie-travel,
+.chart .default-color2.chart-pie.pie-travel,
+.chart .default-color3.chart-pie.pie-travel { -fx-pie-color: -cat-travel; }
+
+.chart .chart-pie.pie-food,
+.chart .default-color0.chart-pie.pie-food,
+.chart .default-color1.chart-pie.pie-food,
+.chart .default-color2.chart-pie.pie-food,
+.chart .default-color3.chart-pie.pie-food { -fx-pie-color: -cat-food; }
+
+.chart .chart-pie.pie-misc,
+.chart .default-color0.chart-pie.pie-misc,
+.chart .default-color1.chart-pie.pie-misc,
+.chart .default-color2.chart-pie.pie-misc,
+.chart .default-color3.chart-pie.pie-misc { -fx-pie-color: -cat-misc; }
+
+.chart .chart-pie.pie-empty,
+.chart .default-color0.chart-pie.pie-empty,
+.chart .default-color1.chart-pie.pie-empty { -fx-pie-color: -track-bg; }
+
+.default-color0.chart-bar {
+    -fx-bar-fill: -bar-spent;
+    -fx-background-color: -bar-spent;
+    -fx-background-radius: 5 5 0 0;
+}
+
+.default-color1.chart-bar {
+    -fx-bar-fill: -bar-cap;
+    -fx-background-color: -bar-cap;
+    -fx-background-radius: 5 5 0 0;
+}
+
+/* ==================== INPUTS & BUTTONS ==================== */
+.text-field, .password-field, .combo-box {
+    -fx-background-color: -bg-input;
+    -fx-text-fill: -text-primary;
+    -fx-prompt-text-fill: -text-muted;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 8 11 8 11;
+    -fx-min-height: 36px;
+}
+
+.text-field:focused, .password-field:focused, .combo-box:focused {
+    -fx-border-color: -accent;
+    -fx-border-width: 1.5px;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -text-primary;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-primary;
+    -fx-padding: 8 12 8 12;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: -accent;
+    -fx-text-fill: -accent-text;
+}
+
+.check-box {
+    -fx-text-fill: -text-primary;
+}
+
+.check-box .box {
+    -fx-background-color: -bg-input;
+    -fx-border-color: -accent;
+    -fx-border-radius: 4px;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: -accent;
+}
+
+.primary-btn {
+    -fx-background-color: -btn-primary;
+    -fx-text-fill: -btn-primary-text;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.primary-btn:hover { -fx-background-color: -btn-primary-hover; }
+
+.secondary-btn {
+    -fx-background-color: -accent;
+    -fx-text-fill: -accent-text;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.secondary-btn:hover { -fx-background-color: -accent-hover; }
+
+.ghost-btn {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8px;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 12;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.ghost-btn:hover {
+    -fx-background-color: -accent-soft;
+    -fx-border-color: -accent;
+    -fx-text-fill: -accent;
+}
+
+.cat-pill {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+.cat-pill:hover {
+    -fx-background-color: -accent-soft;
+    -fx-border-color: -accent;
+    -fx-text-fill: -accent;
+}
+
+.cat-pill-active {
+    -fx-background-color: -btn-primary;
+    -fx-border-color: -btn-primary;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-text-fill: -btn-primary-text;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.link-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -accent;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+.link-btn:hover {
+    -fx-background-color: -accent-soft;
+}
+
+.menu-button.ghost-menu {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 2 7 2 7;
+    -fx-cursor: hand;
+}
+.menu-button.ghost-menu:hover {
+    -fx-border-color: -accent;
+}
+.menu-button.ghost-menu > .label {
+    -fx-text-fill: -text-primary;
+    -fx-font-weight: bold;
+    -fx-padding: 3 4 3 4;
+}
+.menu-button.ghost-menu > .arrow-button {
+    -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+}
+.menu-button.ghost-menu > .arrow-button > .arrow {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.context-menu {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 4;
+}
+.menu-item {
+    -fx-background-radius: 6px;
+    -fx-padding: 6 12 6 12;
+}
+.menu-item .label {
+    -fx-text-fill: -text-primary;
+    -fx-font-size: 12.5px;
+}
+.menu-item:focused, .menu-item:hover {
+    -fx-background-color: -accent-soft;
+}
+.menu-item:focused .label, .menu-item:hover .label {
+    -fx-text-fill: -accent;
+}
+
+.activity-row {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9px;
+    -fx-padding: 8 10 8 10;
+    -fx-cursor: hand;
+}
+.activity-row:hover {
+    -fx-background-color: -bg-surface-alt;
+}
+
+.activity-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.amt-positive {
+    -fx-font-weight: bold;
+    -fx-text-fill: -ok;
+}
+.amt-default {
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-primary;
+}
+
+.quick-amt-pill {
+    -fx-background-color: -bg-surface-alt;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 11 4 11;
+    -fx-cursor: hand;
+}
+.quick-amt-pill:hover {
+    -fx-border-color: -accent;
+    -fx-text-fill: -accent;
+    -fx-background-color: -accent-soft;
+}
+
+.danger-btn {
+    -fx-background-color: -danger-bg;
+    -fx-text-fill: -danger;
+    -fx-border-color: -danger;
+    -fx-border-radius: 8px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 13 7 13;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.danger-btn:hover {
+    -fx-background-color: -danger;
+    -fx-text-fill: #ffffff;
+}
+
+/* Badges */
+.badge-success {
+    -fx-background-color: -ok-bg;
+    -fx-text-fill: -ok;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999px;
+}
+
+.badge-warn {
+    -fx-background-color: -warn-bg;
+    -fx-text-fill: -warn;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999px;
+}
+
+.badge-danger {
+    -fx-background-color: -danger-bg;
+    -fx-text-fill: -danger;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999px;
+}
+
+.badge-info {
+    -fx-background-color: -accent-soft;
+    -fx-text-fill: -accent;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999px;
+}
+
+/* ==================== SLEEK PROGRESS BARS ==================== */
+.progress-bar {
+    -fx-min-height: 9px;
+    -fx-pref-height: 9px;
+    -fx-max-height: 9px;
+}
+
+.progress-bar > .track {
+    -fx-background-color: -track-bg;
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-radius: 999px;
+    -fx-background-insets: 0;
+}
+
+.bar-travel > .bar { -fx-background-color: -cat-travel; }
+.bar-food > .bar   { -fx-background-color: -cat-food; }
+.bar-misc > .bar   { -fx-background-color: -cat-misc; }
+
+/* ==================== TABLE VIEW ==================== */
+.table-view {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 4px;
+}
+
+.table-view .column-header-background,
+.table-view .column-header-background .filler,
+.table-view .filler,
+.table-view .show-hide-columns-button {
+    -fx-background-color: -bg-hero;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent -border-hero transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 11 8 11 8;
+}
+
+.table-view .column-header .label {
+    -fx-font-family: "JetBrains Mono", "Consolas", monospace;
+    -fx-text-fill: -hero-accent;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: transparent transparent -border-subtle transparent;
+    -fx-cell-size: 40px;
+}
+
+.table-view .table-row-cell:odd { -fx-background-color: -bg-surface-alt; }
+.table-view .table-row-cell:hover { -fx-background-color: -accent-soft; }
+.table-view .table-row-cell:selected { -fx-background-color: -accent-soft; }
+
+.table-view .table-cell {
+    -fx-text-fill: -text-primary;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -text-muted;
+}
+
+/* ==================== TOAST & DIALOGS ==================== */
+.toast-pill {
+    -fx-background-color: -bg-hero;
+    -fx-text-fill: -text-on-hero;
+    -fx-border-color: -accent;
+    -fx-border-width: 1px;
+    -fx-border-radius: 999px;
+    -fx-background-radius: 999px;
+    -fx-padding: 11 20 11 20;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.toast-pill-error {
+    -fx-background-color: -danger;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: -danger;
+}
+
+.dialog-pane {
+    -fx-background-color: -bg-surface;
+    -fx-border-color: -border-subtle;
+    -fx-border-width: 1px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -bg-surface-alt;
+}
+
+.dialog-pane .header-panel .label,
+.dialog-pane > .content.label,
+.dialog-pane .label {
+    -fx-text-fill: -text-primary;
+}
+
+.dialog-pane .button {
+    -fx-background-color: -btn-primary;
+    -fx-text-fill: -btn-primary-text;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: -btn-primary-hover;
+}
+
+.monospace-area,
+.monospace-area .content {
+    -fx-background-color: -bg-surface-alt;
+    -fx-text-fill: -text-primary;
+    -fx-font-family: "JetBrains Mono", "Consolas", "Monospaced";
+    -fx-font-size: 12px;
+    -fx-border-color: -border-subtle;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+/* Sleek interactive sliders for Limits & Caps (keep small radius: SliderSkin uses CornerRadii as track overhang) */
+.slider .track {
+    -fx-background-color: -track-bg;
+    -fx-padding: 3px;
+    -fx-background-radius: 4px;
+}
+
+.slider .thumb {
+    -fx-background-color: -accent;
+    -fx-background-radius: 8px;
+    -fx-padding: 7px;
+    -fx-border-color: -bg-surface;
+    -fx-border-width: 2px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.slider .thumb:hover {
+    -fx-background-color: -hero-accent;
+}

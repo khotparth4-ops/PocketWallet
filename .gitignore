@@ -1,0 +1,11 @@
+# compiled classes (rebuilt by build scripts)
+out/
+bin/
+*.class
+# the app's save file - personal test data, never committed
+data/
+# Runtime lock & compiled artifacts
+data/wallet.lock
+out/
+bin/
+javafx-sdk*/

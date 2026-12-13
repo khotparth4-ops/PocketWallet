@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pocket Wallet - The Vault</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="pw-client.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#ios-content" class="ios-skip">Skip to content</a>
+
+  <!-- Full-Screen "The Vault" Interactive Landing Page -->
+  <div id="vault-landing" class="vl-page" hidden>
+    <div class="vl-grid-bg" aria-hidden="true"></div>
+    <header class="vl-nav">
+      <div class="vl-wrap vl-nav-in">
+        <a class="vl-brand" href="#vl-ecosystem">
+          <span class="vl-brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg>
+          </span>
+          <span>Pocket Wallet</span>
+        </a>
+        <nav class="vl-nav-links" aria-label="Landing sections">
+          <a href="#vl-ecosystem">Vault Ecosystem</a>
+          <a href="#vl-card-demo">3D Titanium Card</a>
+          <a href="#vl-architecture">Built for Teams</a>
+        </nav>
+        <div class="vl-nav-act">
+          <button type="button" class="vl-btn sm" id="vl-theme">Light</button>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-nav">Open Vault</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="vl-wrap">
+      <section id="vl-ecosystem" class="vl-hero">
+        <div>
+          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>POCKET VAULT · FAMILY RESERVE WALLET</span></div>
+          <h1 class="vl-title">Your family wallet, machined like a <span class="vl-serif">private vault.</span></h1>
+          <p class="vl-copy">Parent-funded student pocket money with live 10-note category caps, PIN-locked transfers, savings jars, and exportable archival receipts. Hover or tap any module in the vault grid to explore.</p>
+          <div class="vl-ctas">
+            <button type="button" class="vl-btn primary" id="vl-enter-hero">Enter Pocket Vault</button>
+            <button type="button" class="vl-btn" id="vl-replay-hero">Replay Vault Intro</button>
+          </div>
+          <div class="vl-metrics">
+            <div><div class="vl-m-val num">156 / 156</div><div class="vl-m-lbl">Automated Java tests</div></div>
+            <div><div class="vl-m-val num">32 APIs</div><div class="vl-m-lbl">Live Java + offline mode</div></div>
+            <div><div class="vl-m-val num">60 fps</div><div class="vl-m-lbl">3D hardware motion</div></div>
+          </div>
+        </div>
+
+        <div class="vl-stage-col">
+          <div class="vl-perspective">
+            <div class="vl-chassis" id="vl-chassis">
+              <div class="vl-icon-grid is-entering" id="vl-grid" role="group" aria-label="Pocket Wallet 9-module Vault icon grid">
+                <button type="button" class="vl-tile is-active" style="--d:0;--tc:var(--gold)" data-vi="0" data-vt="Reserve Vault" data-vd="Real-time parent and student vault balances with live roll animation.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="24" height="22" rx="5"/><circle class="vm-spin" cx="16" cy="16" r="5"/><path class="vm-spin" d="M16 11v2.5M16 18.5V21M11 16h2.5M18.5 16H21"/></svg>
+                  <span class="vl-tlbl">Vault</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:1;--tc:var(--accent)" data-vi="1" data-vt="Instant Pay" data-vd="Pay shops, UPI IDs, mobile wallets, or bank accounts with 4-digit PIN.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vm-fly" d="M9 23 23 9M13 9h10v10"/><path d="M7 25h18" opacity="0.4"/></svg>
+                  <span class="vl-tlbl">Pay</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:2;--tc:var(--teal)" data-vi="2" data-vt="10-Note Caps" data-vd="Monthly Travel, Food, and Misc limits enforced before funds leave.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4 26 8v7c0 6-4.2 10.4-10 12.5C10.2 25.4 6 21 6 15V8l10-4Z"/><path class="vm-draw" d="m11.5 16 3 3 6-6.2"/></svg>
+                  <span class="vl-tlbl">Caps</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:1;--tc:var(--orange)" data-vi="3" data-vt="Savings Jars" data-vd="Set aside money for goals while keeping free spendable balance clear.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="16" height="16" rx="4"/><path d="M11 6h10v4H11z"/><path class="vm-rise" d="M11 19h10"/></svg>
+                  <span class="vl-tlbl">Jars</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:2;--tc:var(--indigo)" data-vi="4" data-vt="Analytics" data-vd="Donut share and spent-vs-cap bar charts for current and prior month.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vm-b1" d="M9 24v-9"/><path class="vm-b2" d="M16 24V8"/><path class="vm-b3" d="M23 24V13"/></svg>
+                  <span class="vl-tlbl">Reports</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:3;--tc:var(--label-2)" data-vi="5" data-vt="Paper Receipts" data-vd="Archival serrated thermal receipts with private notes and .txt/.csv export.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h16v21l-4-2.2-4 2.2-4-2.2L8 26V5Z"/><path class="vm-draw" d="M12 12h8M12 16.5h6"/></svg>
+                  <span class="vl-tlbl">Receipts</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:2;--tc:var(--red)" data-vi="6" data-vt="PIN &amp; Lockout" data-vd="3 wrong PIN attempts lock the wallet until the parent unlocks it.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="14" width="18" height="12" rx="3.5"/><path class="vm-lock" d="M11 14v-3.5a5 5 0 0 1 10 0V14"/><circle cx="16" cy="20" r="1.4" fill="currentColor"/></svg>
+                  <span class="vl-tlbl">Security</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:3;--tc:var(--accent)" data-vi="7" data-vt="Money Requests" data-vd="Students request top-ups with a reason; parents approve or raise caps.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vm-rise" d="M25 20a2.5 2.5 0 0 1-2.5 2.5H11l-5 4V8.5A2.5 2.5 0 0 1 8.5 6h14A2.5 2.5 0 0 1 25 8.5V20Z"/><path d="M12 13h8M12 17h5"/></svg>
+                  <span class="vl-tlbl">Requests</span>
+                </button>
+                <button type="button" class="vl-tile" style="--d:4;--tc:var(--gold)" data-vi="8" data-vt="Atomic Rollback" data-vd="Built-in rollback viva toggle proves failed transfers return every paise.">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="vm-spin" d="M8 16a8 8 0 0 1 13.7-5.6L24 12.7M24 16a8 8 0 0 1-13.7 5.6L8 19.3"/><path d="M24 8v5h-5M8 24v-5h5"/></svg>
+                  <span class="vl-tlbl">Rollback</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vl-inspector" aria-live="polite">
+            <span class="vl-insp-idx" id="vl-insp-idx">01 / 09</span>
+            <div class="vl-insp-body">
+              <div class="vl-insp-title" id="vl-insp-title">Reserve Vault</div>
+              <div class="vl-insp-desc" id="vl-insp-desc">Real-time parent and student vault balances with live roll animation.</div>
+            </div>
+          </div>
+
+          <div class="vl-controls">
+            <button type="button" class="vl-btn sm" id="vl-replay">Replay Wave</button>
+            <button type="button" class="vl-btn sm" id="vl-reel">Pause Reel</button>
+            <button type="button" class="vl-btn sm" id="vl-iso">3D Isometric Tilt</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="vl-card-demo" class="vl-section">
+        <div class="vl-sec-head">
+          <div class="vl-eyebrow"><span class="vl-eyebrow-sq"></span><span>TACTILE HARDWARE PREVIEW</span></div>
+          <h2 class="vl-sec-title">Move across the card. Flip it. Test live spending caps.</h2>
+          <p class="vl-sec-sub">Pure 60fps perspective transforms, opposite-vector shadows, and instant 10-note currency feedback.</p>
+        </div>
+
+        <div class="vl-demo-split">
+          <div class="pw-pass-stage">
+            <div class="pw-pass-flipper" id="vl-flipper">
+              <section class="ios-pass" id="vl-demo-card">
+                <svg class="pw-pass-art" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="0.9">
+                    <circle cx="310" cy="36" r="78"/><circle cx="310" cy="36" r="56"/><circle cx="310" cy="36" r="34"/>
+                    <path d="M-10 155 Q 90 115 180 148 T 370 132"/>
+                    <rect x="12" y="12" width="336" height="156" rx="12" stroke-dasharray="3 4"/>
+                  </g>
+                </svg>
+                <div class="ios-pass-top"><span class="ios-pass-brand">POCKET VAULT · STUDENT</span><button type="button" class="pw-flip-pill" data-vflip="1">Details</button></div>
+                <div>
+                  <div class="ios-pass-bal num" id="vl-demo-bal">₹5,130.00</div>
+                  <div class="ios-pass-meta"><span>Aarav Sharma</span><span class="mono">WAL0002 · PIN Protected</span></div>
+                </div>
+              </section>
+              <section class="ios-pass ios-pass-back" aria-label="Sample vault card back">
+                <div class="ios-pass-top"><span class="ios-pass-brand">VAULT CREDENTIALS</span><button type="button" class="pw-flip-pill" data-vflip="1">Balance</button></div>
+                <div>
+                  <div class="mono" style="font-size:1.1rem;font-weight:700;color:var(--pass-ink)">WAL0002 · 9123456780</div>
+                  <div class="ios-pass-meta" style="margin-top:10px"><span>Parent: Mr Sharma</span><span>Monthly Allowance: ₹4,000</span></div>
+                </div>
+              </section>
+            </div>
+            <div class="vl-sim-row">
+              <button type="button" class="vl-btn sm" id="vl-sim-spend">Simulate ₹250 Food Pay</button>
+              <button type="button" class="vl-btn sm" id="vl-sim-topup">Simulate +₹1,000 Top-Up</button>
+            </div>
+          </div>
+
+          <div class="vl-panel">
+            <div>
+              <div style="font-weight:700;font-size:1rem">Live 10-Note Monthly Caps</div>
+              <div class="ios-footnote" style="margin-top:3px">Each bar represents 10% of the monthly limit. Simulate payments to watch Food notes update live.</div>
+            </div>
+            <div class="vl-cap-row">
+              <div class="ios-row-head"><strong>Travel</strong><span class="mono ios-footnote">₹1,880 left of ₹2,000</span></div>
+              <div class="ios-meter" id="vl-n-travel"></div>
+            </div>
+            <div class="vl-cap-row">
+              <div class="ios-row-head"><strong>Food</strong><span class="mono ios-footnote" id="vl-food-lbl">₹2,450 left of ₹3,000</span></div>
+              <div class="ios-meter" id="vl-n-food"></div>
+            </div>
+            <div class="vl-cap-row">
+              <div class="ios-row-head"><strong>Misc</strong><span class="mono ios-footnote">₹300 left of ₹1,000</span></div>
+              <div class="ios-meter" id="vl-n-misc"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="vl-architecture" class="vl-section">
+        <div class="vl-bento">
+          <div class="vl-bcard">
+            <span class="vault-badge tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3.5v5.5c0 4.8-3.4 8.4-8 10-4.6-1.6-8-5.2-8-10V6.5L12 3z"/></svg></span>
+            <h3>Zero-Dependency Core Java</h3>
+            <p>Backed by PocketWallet3's real Java services, atomic rollback verification, and 156 automated tests.</p>
+          </div>
+          <div class="vl-bcard">
+            <span class="vault-badge tone-gold" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>
+            <h3>Web + JavaFX 3D Parity</h3>
+            <p>Runs offline in any phone or desktop browser, live via WebServer.java, or natively with JavaFX 27 3D.</p>
+          </div>
+          <div class="vl-bcard">
+            <span class="vault-badge tone-sky" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span>
+            <h3>Accessible &amp; Mobile-Safe</h3>
+            <p>Full WCAG AA contrast across Obsidian Dark and Platinum Light modes with keyboard-safe sheets.</p>
+          </div>
+        </div>
+        <div class="vl-foot">
+          <span>Pocket Wallet · Simulation only. No real money involved.</span>
+          <button type="button" class="vl-btn sm primary" id="vl-enter-foot">Sign In to Vault</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Full-Screen Vault Stage / Sign-In Cover -->
+  <div id="auth-cover" class="ios-cover" hidden>
+    <div class="ios-cover-inner">
+      <div class="ios-cover-top">
+        <button type="button" class="ios-text-btn" id="auth-back-land">‹ Home</button>
+        <div class="vault-wordmark" aria-hidden="true">
+          <span class="vault-mark-dot"></span>
+          <span>POCKET VAULT</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:2px">
+          <button type="button" class="ios-text-btn" id="auth-reset">Reset</button>
+          <button type="button" class="ios-text-btn" id="auth-theme" aria-label="Switch appearance">Light</button>
+        </div>
+      </div>
+
+      <div class="ios-cover-hero">
+        <!-- The Vault: 6-Tile Machined Squircle Icon Matrix -->
+        <div class="vault-tray vault-showcase" role="group" aria-label="Pocket Wallet ecosystem">
+          <button type="button" class="vault-tile tone-gold is-featured" style="--i:0" data-vt="Parent-funded reserve vault with real-time family balances" aria-label="Reserve Vault">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="5" width="20" height="18" rx="4.5"/>
+              <circle class="vt-spin" cx="14" cy="14" r="4.2"/>
+              <path class="vt-spin" d="M14 9.8v2M14 16.2v2M9.8 14h2M16.2 14h2"/>
+            </svg>
+          </button>
+          <button type="button" class="vault-tile tone-emerald" style="--i:1" data-vt="Instant PIN-authorized transfers for shops, UPI, mobile, and bank" aria-label="Instant Pay">
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="vt-fly" d="M8 20 20 8M11 8h9v9"/>
+              <path d="M6 22h16" opacity="0.45"/>
+            </svg>
+          </button>
+          <button type="button" class="vault-tile tone-sky" style="--i:2" data-vt="10-note monthly spending caps for Travel, Food, and Misc" aria-label="Spending Caps">
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 4 22 7.5v6c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5v-6L14 4Z"/>
+              <path class="vt-nudge" d="m10.5 14 2.3 2.3 4.7-4.8"/>
+            </svg>
+          </button>
+          <button type="button" class="vault-tile tone-amber" style="--i:3" data-vt="Goal-based savings jars with protected free-balance tracking" aria-label="Savings Jars">
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="9" width="14" height="14" rx="3.5"/>
+              <path d="M10 5h8v4h-8z"/>
+              <path class="vt-rise" d="M10 17h8"/>
+            </svg>
+          </button>
+          <button type="button" class="vault-tile tone-lilac" style="--i:4" data-vt="Monthly category donut and spent-vs-cap visual analytics" aria-label="Monthly Analytics">
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="vt-rise" d="M7 21v-7M14 21V7M21 21v-10"/>
+            </svg>
+          </button>
+          <button type="button" class="vault-tile tone-silver" style="--i:5" data-vt="Exportable thermal receipts, private notes, and CSV ledger" aria-label="Receipts &amp; Ledger">
+            <svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 5h14v18l-3.5-2-3.5 2-3.5-2L7 23V5Z"/>
+              <path class="vt-nudge" d="M10.5 10.5h7M10.5 14.5h5"/>
+            </svg>
+          </button>
+        </div>
+        <h1 class="ios-large-title">Pocket Wallet</h1>
+        <p id="vault-tagline" class="ios-subhead">Parent-funded reserve vault with real-time family balances. Simulation only.</p>
+      </div>
+
+      <div class="ios-seg" role="tablist" aria-label="Account mode">
+        <button type="button" role="tab" id="tab-in" class="ios-seg-item active" aria-selected="true">Sign In</button>
+        <button type="button" role="tab" id="tab-reg" class="ios-seg-item" aria-selected="false">New Family</button>
+      </div>
+
+      <div id="auth-err" class="ios-inline-err" role="alert" hidden></div>
+
+      <!-- Sign In Inset Grouped Form -->
+      <form id="form-in" novalidate>
+        <div class="ios-group">
+          <label class="ios-field-row">
+            <span class="ios-field-lbl">Mobile</span>
+            <input id="in-mob" type="tel" inputmode="numeric" autocomplete="username" maxlength="10" placeholder="10-digit number" required>
+          </label>
+          <label class="ios-field-row">
+            <span class="ios-field-lbl">PIN</span>
+            <input id="in-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="4 digits" required>
+          </label>
+        </div>
+        <button type="submit" class="ios-primary-btn" id="btn-in">Unlock Vault</button>
+      </form>
+
+      <!-- Register Parent Inset Grouped Form -->
+      <form id="form-reg" novalidate hidden>
+        <div class="ios-group">
+          <label class="ios-field-row">
+            <span class="ios-field-lbl">Name</span>
+            <input id="reg-name" type="text" autocomplete="name" maxlength="40" placeholder="Full name" required>
+          </label>
+          <label class="ios-field-row">
+            <span class="ios-field-lbl">Mobile</span>
+            <input id="reg-mob" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="Starts with 6 to 9" required>
+          </label>
+          <label class="ios-field-row">
+            <span class="ios-field-lbl">PIN</span>
+            <input id="reg-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="4 digits, not 1111" required>
+          </label>
+        </div>
+        <button type="submit" class="ios-primary-btn" id="btn-reg">Create Family Vault</button>
+      </form>
+
+      <!-- Quick Demo Accounts -->
+      <div class="ios-group-header">Quick Demo Vaults</div>
+      <div class="ios-group">
+        <button type="button" class="ios-row-btn" data-dm="9876543210" data-dp="1234">
+          <span class="ios-row-title-pair">
+            <span class="vault-badge tone-gold" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="ios-row-main"><strong>Mr Sharma</strong><span class="ios-row-sub">Parent · 9876543210 · PIN 1234</span></span>
+          </span>
+          <span class="ios-chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="ios-row-btn" data-dm="9123456780" data-dp="1357">
+          <span class="ios-row-title-pair">
+            <span class="vault-badge tone-emerald" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M16 12h5"/></svg></span>
+            <span class="ios-row-main"><strong>Aarav Sharma</strong><span class="ios-row-sub">Student · 9123456780 · PIN 1357</span></span>
+          </span>
+          <span class="ios-chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="ios-row-btn" data-dm="9123456781" data-dp="2468">
+          <span class="ios-row-title-pair">
+            <span class="vault-badge tone-sky" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M16 12h5"/></svg></span>
+            <span class="ios-row-main"><strong>Diya Sharma</strong><span class="ios-row-sub">Student · 9123456781 · PIN 2468</span></span>
+          </span>
+          <span class="ios-chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Obsidian Vault App Shell -->
+  <div id="ios-app" class="ios-app" hidden>
+    <header class="ios-navbar" id="ios-navbar">
+      <div class="ios-navbar-bar">
+        <div class="ios-navbar-left" id="nav-left"></div>
+        <div class="ios-navbar-center" id="nav-inline-title"></div>
+        <div class="ios-navbar-right" id="nav-right"></div>
+      </div>
+      <div class="ios-large-title-wrap" id="nav-large-wrap">
+        <h1 class="ios-large-title" id="nav-large-title">Vault</h1>
+      </div>
+    </header>
+
+    <main id="ios-content" class="ios-content" tabindex="-1"></main>
+
+    <nav id="ios-tabbar" class="ios-tabbar" aria-label="Main tabs"></nav>
+  </div>
+
+  <!-- Slide-Up Vault Sheet -->
+  <div id="sheet-bg" class="ios-sheet-bg" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div id="sheet-card" class="ios-sheet">
+      <div class="ios-grabber" aria-hidden="true"></div>
+      <div class="ios-sheet-bar">
+        <button type="button" class="ios-text-btn" id="sheet-cancel">Cancel</button>
+        <h2 class="ios-sheet-title" id="sheet-title">Sheet</h2>
+        <div id="sheet-right"></div>
+      </div>
+      <div id="sheet-body" class="ios-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Destructive Action Sheet -->
+  <div id="action-bg" class="ios-action-bg" role="alertdialog" aria-modal="true" aria-labelledby="action-title" hidden>
+    <div class="ios-action-wrap">
+      <div class="ios-action-group">
+        <div class="ios-action-head">
+          <div id="action-title" class="ios-action-title"></div>
+          <div id="action-msg" class="ios-action-msg"></div>
+        </div>
+        <button type="button" class="ios-action-btn destructive" id="action-confirm">Delete</button>
+      </div>
+      <button type="button" class="ios-action-cancel" id="action-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Pill Status Banner -->
+  <div id="ios-banner" class="ios-banner" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

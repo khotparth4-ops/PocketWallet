@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Wallet: pocket money, managed together</title>
+<meta name="description" content="A Core Java student wallet funded by parents: limits per category, money requests and monthly reports. CA-2 mini project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@700&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens as the desktop app's theme.css */
+  :root {
+    --night: #0c1322; --night-2: #16203a; --on-night: #e8ecf4; --on-night-2: #a9b3c7;
+    --paper: #f5f6f8; --surface: #fff; --line: #e4e7ee;
+    --ink: #0c1322; --ink-2: #4a556b;
+    --accent: #19a7ce; --travel: #19a7ce; --food: #f2b705; --misc: #9a8bd6; --empty: #e8eaf0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 Onest, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; }
+  .hero > *, .two > *, .shots > * { min-width: 0; }   /* let grid columns shrink below the images' natural width */
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 30px; margin-bottom: 12px; }
+  p { margin: 0 0 14px; max-width: 64ch; }
+
+  header { background: var(--night); color: var(--on-night); padding: 28px 0 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .brand svg { flex: none; }
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; margin-top: 56px; }
+  .hero h1 { font-size: clamp(36px, 5vw, 56px); }
+  .hero p { color: var(--on-night-2); font-size: 19px; margin-top: 18px; }
+  .hero img { width: 100%; border-radius: 18px; box-shadow: 0 30px 60px rgba(0,0,0,.45); display: block; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn-accent { background: var(--accent); color: var(--night); }
+  .btn-ghost { border: 1px solid #33405e; color: var(--on-night); }
+  .note { font-size: 14px; color: var(--on-night-2); margin-top: 14px; }
+
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--line); }
+
+  /* The note row: the app's signature element, drawn in HTML */
+  .notes-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: grid; gap: 14px; margin-top: 28px; max-width: 640px; }
+  .row { display: grid; grid-template-columns: 70px auto 1fr; align-items: center; gap: 16px; font-weight: 600; }
+  .row .amt { text-align: right; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+  .row .amt b { color: var(--ink); }
+  .cells { display: flex; gap: 5px; }
+  .cells i { width: 18px; height: 26px; border-radius: 5px; background: var(--empty); }
+  .travel i.on { background: var(--travel); } .food i.on { background: var(--food); } .misc i.on { background: var(--misc); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+  .card h3 { font-size: 21px; margin-bottom: 10px; }
+  .card ul { margin: 0; padding-left: 20px; } .card li { margin: 6px 0; }
+
+  figure { margin: 0; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .shots img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  figcaption { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+
+  ol.steps { padding-left: 22px; max-width: 70ch; } ol.steps li { margin: 10px 0; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 15px; background: #eceef3; padding: 2px 6px; border-radius: 6px; }
+  table { border-collapse: collapse; margin-top: 16px; }
+  td, th { text-align: left; padding: 8px 24px 8px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--ink-2); font-size: 15px; }
+
+  footer { background: var(--night); color: var(--on-night-2); padding: 36px 0; font-size: 15px; }
+
+  @media (max-width: 820px) {
+    .hero, .two, .shots { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 60px 1fr; } .row .amt { grid-column: 2; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <rect x="0" y="0" width="22" height="15" rx="3" fill="#9a8bd6"/>
+        <rect x="5" y="4" width="22" height="15" rx="3" fill="#f2b705"/>
+        <rect x="10" y="9" width="22" height="15" rx="3" fill="#19a7ce"/>
+      </svg>
+      Pocket Wallet
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Pocket money, managed together</h1>
+        <p>A student wallet funded by parents. Parents send money and set a monthly limit for travel, food and everything else. Students pay from their own wallet, and a payment that would cross a limit is stopped.</p>
+        <div class="actions">
+          <a class="btn btn-accent" href="https://github.com/khotparth4-ops/student-wallet">Open the code on GitHub</a>
+          <a class="btn btn-ghost" href="#run">How to run it</a>
+        </div>
+        <p class="note">Core Java CA-2 mini project. A simulation: no real money, bank or UPI is involved.</p>
+      </div>
+      <img src="img/parent-home.png" alt="Parent home screen: the ink-blue banknote balance card showing ₹20,000.00, a Move money form, and Aarav's ₹500 request waiting" width="1100" height="720">
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Every limit is ten notes</h2>
+    <p>Each spending limit is drawn as ten small notes, coloured like real rupee notes: ₹50 blue for travel, ₹200 yellow for food, ₹100 lavender for the rest. The filled notes show what is left this month, so a student can see at a glance that only two notes of food money remain.</p>
+    <div class="notes-demo" role="img" aria-label="Example: travel ₹1,880 of ₹2,000 left, 10 notes; food ₹550 of ₹3,000 left, 2 notes; misc ₹700 of ₹1,000 left, 7 notes">
+      <div class="row"><span>Travel</span><span class="cells travel"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="amt"><b>₹1,880.00</b> of ₹2,000.00</span></div>
+      <div class="row"><span>Food</span><span class="cells food"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="amt"><b>₹550.00</b> of ₹3,000.00</span></div>
+      <div class="row"><span>Misc</span><span class="cells misc"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="amt"><b>₹700.00</b> of ₹1,000.00</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What each person can do</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Parent</h3>
+        <ul>
+          <li>Top up their own wallet and send pocket money to up to 5 children</li>
+          <li>Set a monthly limit per category and a low-balance alert per child</li>
+          <li>Approve or decline money requests, and raise a limit while approving</li>
+          <li>See a monthly report for each child, with a chart and full history</li>
+          <li>Unlock a child after three wrong PINs</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Student</h3>
+        <ul>
+          <li>Pay by category from their own wallet</li>
+          <li>See how much is left in each limit before paying</li>
+          <li>Ask a parent for money, with a reason</li>
+          <li>Check their activity and alerts</li>
+        </ul>
+      </div>
+    </div>
+    <div class="shots">
+      <figure><img src="img/report.png" alt="Report screen: headline 'Aarav has spent ₹2,870.00 this month, mostly on food', three totals and the note rows" width="1100" height="720" loading="lazy"><figcaption>A parent's report on one child</figcaption></figure>
+      <figure><img src="img/student-home.png" alt="Student home screen: the banknote balance card showing ₹5,130.00 and the three limits as note rows" width="1100" height="720" loading="lazy"><figcaption>A student's home screen after paying</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Built carefully</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Money is never lost</h3>
+        <p>Amounts are stored as whole paise, so sums are exact. A transfer either completes in full or is rolled back, and every attempt, including failed ones, is kept in the history.</p>
+      </div>
+      <div class="card">
+        <h3>Two front ends, one set of rules</h3>
+        <p>A JavaFX desktop app and a console app share the same services and the same save file. 152 automated tests cover the rules. PINs are stored as salted PBKDF2 hashes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>How to run it</h2>
+    <p>The app runs on your own computer, not in the browser. You need access to the GitHub repository (ask the team to invite you).</p>
+    <ol class="steps">
+      <li>Clone the repository: <code>git clone https://github.com/khotparth4-ops/student-wallet.git</code></li>
+      <li>Double-click <code>setup.bat</code>. The first time, it downloads Java with JavaFX (BellSoft Liberica JDK 25 Full, about 350 MB), then opens the app. Say <strong>Yes</strong> to demo data.</li>
+    </ol>
+    <p>Later, <code>gui.bat</code> opens the app, <code>run.bat</code> starts the console version and <code>test.bat</code> runs the tests.</p>
+    <table>
+      <caption class="sr-only" style="position:absolute;left:-9999px">Demo logins</caption>
+      <tr><th>Demo login</th><th>Mobile</th><th>PIN</th></tr>
+      <tr><td>Parent (Mr Sharma)</td><td>9876543210</td><td>1234</td></tr>
+      <tr><td>Aarav</td><td>9123456780</td><td>1357</td></tr>
+      <tr><td>Diya</td><td>9123456781</td><td>2468</td></tr>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Pocket Wallet, Core Java CA-2 mini project. Inspired by UPI Circle and RBI prepaid wallet rules; a learning project, not a real payment app.</div>
+</footer>
+
+</body>
+</html>

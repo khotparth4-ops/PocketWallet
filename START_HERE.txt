@@ -1,0 +1,30 @@
+POCKET WALLET - Java CA-2 Mini Project (VESIT)
+A parent-funded digital wallet for college students.
+
+HOW TO RUN THE NEW WEB FRONTEND (Fastest - No JavaFX needed)
+1. Live Java Backend + Web UI (recommended, needs any JDK 17+):
+   - Windows:     Double-click web.bat
+   - macOS/Linux: Run ./web.sh
+   - Opens automatically at http://127.0.0.1:8080/
+2. Instant Offline Preview (zero setup, no Java needed):
+   - Double-click PocketWallet_Preview.html (or web\index.html) in any browser.
+
+HOW TO RUN THE DESKTOP JAVAFX / CONSOLE APP
+1. Windows first time: double-click setup.bat (installs JavaFX JDK if missing).
+2. Next time: double-click gui.bat (JavaFX desktop app) or run.bat (console).
+3. Run all 156 automated tests: double-click test.bat (or ./test.sh).
+
+DEMO LOGINS
+  Parent  Mr Sharma    9876543210 / 1234
+  Student Aarav        9123456780 / 1357
+  Student Diya         9123456781 / 2468
+
+WHAT'S INSIDE
+  web\                       Editorial-Native Web Frontend (index.html, styles.css, app.js, pw-client.js)
+  PocketWallet_Preview.html  Single-file offline preview of the Web Frontend
+  src\                       Java source code (model, service, web, ui, app, exception, util, config)
+  test\                      TestRunner.java + MergedFeatureTests.java (156 automated tests)
+  docs\                      README, DESIGN, REPORT, TEST_CASES, VIVA_PREP, SCREENSHOTS_CHECKLIST
+  site\                      Project info page with screenshots
+
+Full details: docs\README.md
