@@ -81,7 +81,8 @@ export function Section({ title, link, id, children }: { title: string; id?: str
 }
 
 export const Logo = () => (
-  <span className="logo"><span className="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" /><circle cx="12" cy="12" r="3.500" /></svg></span>PocketWallet</span>
+  // eslint-disable-next-line @next/next/no-img-element -- a 3 KB drawing gains nothing from image resizing
+  <span className="logo"><img src="/logo.svg" alt="" width={44} height={44} />PocketWallet</span>
 );
 
 export function CategoryPicker({ left }: { left?: Partial<Record<Category, string>> }) {
