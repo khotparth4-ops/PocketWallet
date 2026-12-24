@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Notes, Section } from "@/components/ui";
+import { Limits, Section } from "@/components/ui";
 import { formatShort } from "@/lib/money";
-import { CATEGORIES, CATEGORY_NAMES } from "@/lib/rules";
+import { CATEGORIES, CATEGORY_NAMES, type Category } from "@/lib/rules";
 import { requireUser } from "@/lib/session";
 import { formatMonth, isMonth, istMonth, shiftMonth } from "@/lib/time";
 import { listChildren } from "@/services/family";
@@ -36,23 +36,48 @@ export default async function Reports({ searchParams }: PageProps<"/app/reports"
       {month < now ? <Link href={href({ month: shiftMonth(month, 1) })}>Later</Link> : <span />}
     </nav>
     <div className="columns">
-      <Section title="Limits">{CATEGORIES.map((c) => <Notes key={c} category={c} {...report.categories[c]} />)}</Section>
       <div>
-        <Section title="This month">
+        <Section title="Where it went"><div className="panel"><Donut spent={CATEGORIES.map((c) => [c, report.categories[c].spent])} total={report.spent} /></div></Section>
+        <Section title="Last six months"><div className="panel">
+          <ol className="bars">{trend.map((t) => (
+            <li key={t.month} aria-current={t.month === month ? "true" : undefined} title={`${formatMonth(t.month)}: ${formatShort(t.spent)}`}>
+              <b>{formatShort(t.spent)}</b><span aria-hidden="true"><i style={{ height: `${(t.spent / max) * 100}%` }} /></span><span>{formatMonth(t.month).slice(0, 3)}</span>
+            </li>
+          ))}</ol></div>
+        </Section>
+      </div>
+      <div>
+        <Section title="Limits"><div className="panel"><Limits of={report.categories} /></div></Section>
+        <Section title="This month"><div className="panel">
           <dl className="facts">
             <div><dt>Received</dt><dd>{formatShort(report.received)}</dd></div>
             <div><dt>Spent</dt><dd>{formatShort(report.spent)}</dd></div>
             <div><dt>Payments blocked</dt><dd>{report.blocked}</dd></div>
-          </dl>
-        </Section>
-        <Section title="Last six months">
-          <ol className="bars">{trend.map((t) => (
-            <li key={t.month} aria-current={t.month === month ? "true" : undefined}>
-              <span>{formatMonth(t.month).split(" ")[0]!.slice(0, 3)}</span><span className="bar" aria-hidden="true"><i style={{ width: `${(t.spent / max) * 100}%` }} /></span><b>{formatShort(t.spent)}</b>
-            </li>
-          ))}</ol>
+          </dl></div>
         </Section>
       </div>
     </div>
   </>;
+}
+
+const AROUND = 2 * Math.PI * 42;
+const GAP = 3;
+function Donut({ spent, total }: { spent: [Category, number][]; total: number }) {
+  const parts = spent.filter(([, amount]) => amount > 0);
+  const start = (i: number) => parts.slice(0, i).reduce((sum, [, amount]) => sum + (amount / total) * AROUND, 0);
+  return (
+    <div className="donut">
+      <div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" />
+          {parts.map(([c, amount], i) => {
+            const size = (amount / total) * AROUND;
+            return <circle key={c} className={c} cx="50" cy="50" r="42" strokeDasharray={`${Math.max(1, size - (parts.length > 1 ? GAP : 0))} ${AROUND}`} strokeDashoffset={-start(i)}><title>{`${CATEGORY_NAMES[c]}: ${formatShort(amount)}`}</title></circle>;
+          })}
+        </svg>
+        <p><b className="figure">{formatShort(total)}</b><span>spent</span></p>
+      </div>
+      <dl>{spent.map(([c, amount]) => <div key={c}><dt><i className={c} />{CATEGORY_NAMES[c]}</dt><dd>{formatShort(amount)}<small>{total ? Math.round((amount / total) * 100) : 0}%</small></dd></div>)}</dl>
+    </div>
+  );
 }

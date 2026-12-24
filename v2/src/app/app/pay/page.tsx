@@ -18,14 +18,14 @@ export default async function Pay() {
   const free = balance - jars.reduce((t, j) => t + j.saved, 0);
   const left = Object.fromEntries(CATEGORIES.map((c) => {
     const { cap, spent } = report.categories[c];
-    return [c, cap === null ? "No limit" : `${formatShort(Math.max(0, cap - spent))} left`];
-  })) as Record<Category, string>;
+    return [c, cap === null ? null : Math.max(0, cap - spent)];
+  })) as Record<Category, number | null>;
   return (
     <div className="narrow">
       <h1>Pay</h1>
-      <p>{formatShort(free)} is free to spend.</p>
-      <PayForm left={left} labels={labels.map(({ name, category }) => ({ name, category }))} />
-      <details>
+      <p className="lead">{formatShort(free)} is free to spend.</p>
+      <PayForm left={left} free={free} labels={labels.map(({ name, category }) => ({ name, category }))} />
+      <details className="panel">
         <summary>Add your own category</summary>
         <ActionForm action={addLabel} button="Add category" tone="quiet">
           <Field label="Name" name="name" maxLength={20} required hint="Like Books or Gym. It counts towards the limit you pick below." />

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import type { Result } from "@/app/actions";
+import { useCloseSheet } from "./sheet";
 import { useToast } from "./toaster";
 
 const never = () => () => {};
@@ -20,6 +21,7 @@ export function ActionForm({ action, button, busy = "Working…", children, tone
 }) {
   const router = useRouter();
   const toast = useToast();
+  const closeSheet = useCloseSheet();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const key = useRef("");
@@ -55,6 +57,7 @@ export function ActionForm({ action, button, busy = "Working…", children, tone
       key.current = "";
       form.reset();
       onDone?.(result, data);
+      closeSheet?.();
       if (result.message) toast(result.message);
       if (result.go) router.push(result.go);
     });

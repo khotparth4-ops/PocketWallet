@@ -25,13 +25,13 @@ export default async function Receipt({ params }: PageProps<"/app/receipt/[no]">
   ].filter((r): r is string[] => Boolean(r));
   return (
     <div className="narrow">
-      <article className="receipt" data-blocked={blocked ? "" : undefined}>
+      <div className="paper"><article className="receipt" data-blocked={blocked ? "" : undefined}>
         <h1>{blocked ? "Payment blocked" : "Receipt"}</h1>
         <p className="total">{formatPaise(txn.amount)}</p>
         {blocked && <p>No money moved.</p>}
         <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <p className="hint">Simulated. No real money moved.</p>
-      </article>
+      </article></div>
       <PrintButton />
       <ActionForm action={saveNote} hidden={{ txnId: txn.id }} button="Save note" tone="quiet">
         <Field key={txn.myNote} label="Private note" name="note" maxLength={100} defaultValue={txn.myNote ?? ""} hint="Only you can see this. Clear it to delete the note." />

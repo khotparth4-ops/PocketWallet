@@ -16,7 +16,8 @@ export default async function Login() {
   if (user && !(await demoFamily(user))) redirect("/app"); // someone trying the demo may want their own account
   return (
     <main className="gate" id="main">
-      <Link href="/" aria-label="PocketWallet home"><Logo /></Link>
+      <Link className="home" href="/" aria-label="PocketWallet home"><Logo /></Link>
+      <nav className="tabs" aria-label="Account"><Link href="/login" aria-current="page"><span>Sign in</span></Link><Link href="/signup"><span>New family</span></Link></nav>
       <h1>Sign in</h1>
       {codesOn() ? <CodeSignIn /> : (
         <ActionForm action={signIn} button="Sign in" busy="Signing in…">

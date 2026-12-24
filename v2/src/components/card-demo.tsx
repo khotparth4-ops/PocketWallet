@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CATEGORY_NAMES, type Category } from "@/lib/rules";
+import { CATEGORIES, CATEGORY_NAMES, type Category } from "@/lib/rules";
+import { Icon } from "./icon";
+import { PassCard } from "./pass-card";
+import { Limits } from "./ui";
 
 const LIMIT: Record<Category, number> = { food: 2000, travel: 1000, misc: 1500 };
 const ITEMS: { name: string; price: number; category: Category }[] = [
@@ -13,7 +16,9 @@ const ITEMS: { name: string; price: number; category: Category }[] = [
 const START: Record<Category, number> = { food: 0, travel: 0, misc: 0 };
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-export function HeroDemo() {
+const WALLET = 4500;
+
+export function CardDemo() {
   const [spent, setSpent] = useState(START);
   const [last, setLast] = useState<{ blocked: boolean; text: string; note?: string } | null>(null);
 
@@ -31,31 +36,27 @@ export function HeroDemo() {
       note: percent >= 80 ? `Papa gets a message: Aarav has used ${percent}% of the ${name} limit.` : undefined });
   }
 
+  const total = CATEGORIES.reduce((sum, c) => sum + spent[c], 0);
+  const limits = Object.fromEntries(CATEGORIES.map((c) => [c, { spent: spent[c] * 100, cap: LIMIT[c] * 100 }])) as Record<Category, { spent: number; cap: number }>;
   return (
     <div className="demo">
-      <h2>Aarav&apos;s month</h2>
-      {(Object.keys(LIMIT) as Category[]).map((c) => {
-        const left = LIMIT[c] - spent[c];
-        const filled = Math.ceil((left * 10) / LIMIT[c]);
-        return (
-          <div className="limit" key={c}>
-            <p><b>{CATEGORY_NAMES[c]}</b><span>{rupees(left)} left</span></p>
-            <div className={`notes big ${c}`} aria-hidden="true">
-              {Array.from({ length: 10 }, (_, i) => <i key={i} data-spent={i >= filled ? "" : undefined} />)}
-            </div>
-          </div>
-        );
-      })}
-      <p className="demo-ask" id="buy">Spend some of it</p>
-      <div className="demo-items" role="group" aria-labelledby="buy">
-        {ITEMS.map((item) => (
-          <button key={item.name} type="button" onClick={() => buy(item)}><span>{item.name}</span><b>{rupees(item.price)}</b></button>
-        ))}
+      <div className="demo-card">
+        <PassCard kind="student" label="Free to spend" paise={(WALLET - total) * 100} meta={["Aarav Sharma", "Sample card"]}
+          back={[["Parent", "Rajesh Sharma"], ["Monthly allowance", "₹4,000"], ["PIN", "Locks after 3 wrong tries"]]} />
+        <div className="demo-items" role="group" aria-label="Spend from the sample card">
+          {ITEMS.map((item) => (
+            <button key={item.name} type="button" className="tile wide" onClick={() => buy(item)}><Icon name={item.category} />{item.name}<b>{rupees(item.price)}</b></button>
+          ))}
+        </div>
       </div>
-      <div className="demo-result" role="status" data-blocked={last?.blocked ? "" : undefined}>
-        {last ? <><b>{last.text}</b>{last.note && <span>{last.note}</span>}</> : <span>Each limit is ten notes. Buy something and watch them go.</span>}
+      <div className="panel">
+        <h3>Left this month</h3>
+        <Limits of={limits} />
+        <div className="demo-result" role="status" data-blocked={last?.blocked ? "" : undefined}>
+          {last ? <><b>{last.text}</b>{last.note && <span>{last.note}</span>}</> : <span>Tap something to buy it, and keep going until a payment is blocked.</span>}
+        </div>
+        <button type="button" className="link plain" onClick={() => { setSpent(START); setLast(null); }}>Start the month again</button>
       </div>
-      <button type="button" className="link" onClick={() => { setSpent(START); setLast(null); }}>Start the month again</button>
     </div>
   );
 }

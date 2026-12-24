@@ -14,26 +14,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const parent = user.role === "parent";
   const [unread, people, requests] = await Promise.all([unreadCount(user), demoFamily(user), parent ? listRequests(user) : []]);
   const waiting = requests.filter((r) => r.status === "pending").length;
-  const extras = [
-    { href: "/app/reports", label: "Reports", extra: true },
-    { href: "/app/alerts", label: "Alerts", badge: unread, extra: true },
-    { href: "/app/settings", label: "Settings", extra: true },
-  ];
+  const reports = { href: "/app/reports", label: "Reports", icon: "reports" } as const;
   return (
     <div className="shell">
-      <aside>
+      <header className="bar">
         <Link href="/app" aria-label="PocketWallet home"><Logo /></Link>
-        <Nav className="nav" label="Main" items={[
-          { href: "/app", label: "Home" },
-          parent ? { href: "/app/family", label: "Family" } : { href: "/app/pay", label: "Pay" },
-          ...(parent ? [] : [{ href: "/app/jars", label: "Jars" }]),
-          { href: "/app/requests", label: "Requests", badge: waiting },
-          { href: "/app/activity", label: "Activity" },
-          ...extras,
+        <Nav className="bar-nav" label="More" items={[
+          ...(parent ? [] : [reports]),
+          { href: "/app/alerts", label: "Alerts", icon: "alerts", badge: unread },
+          { href: "/app/settings", label: "Settings", icon: "settings" },
         ]} />
-      </aside>
+      </header>
       <div className="page">
-        <header className="phone-top"><Link href="/app" aria-label="PocketWallet home"><Logo /></Link><Nav className="nav-top" label="More" items={extras} /></header>
         {people && (
           <section className="demo-bar" aria-label="Demo family">
             <p>Demo family. The PIN is <b>{DEMO_PIN}</b> for everyone. See it as:</p>
@@ -45,6 +37,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <main id="main" tabIndex={-1}>{children}</main>
         <KeepFocus />
       </div>
+      <Nav className="dock" label="Main" items={[
+        { href: "/app", label: "Wallet", icon: "wallet" },
+        ...(parent ? [{ href: "/app/family", label: "Family", icon: "family" } as const]
+          : [{ href: "/app/pay", label: "Pay", icon: "pay" } as const, { href: "/app/jars", label: "Jars", icon: "jars" } as const]),
+        { href: "/app/requests", label: "Requests", icon: "requests", badge: waiting },
+        { href: "/app/activity", label: "Activity", icon: "activity" },
+        ...(parent ? [reports] : []),
+      ]} />
     </div>
   );
 }

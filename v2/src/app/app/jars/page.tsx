@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createJar, deleteJar, moveJar } from "@/app/actions";
 import { ActionForm, AmountField, Field } from "@/components/form";
+import { Badge } from "@/components/icon";
 import { formatShort } from "@/lib/money";
 import { LIMITS } from "@/lib/rules";
 import { requireUser } from "@/lib/session";
@@ -15,14 +16,15 @@ export default async function Jars() {
   const saved = jars.reduce((t, j) => t + j.saved, 0);
   return <>
     <h1>Jars</h1>
-    <p className="lead">Money in a jar can&apos;t be spent until you take it out. You have {formatShort(balance - saved)} free to save.</p>
+    <p className="lead">Money in a jar can&apos;t be spent until you take it out.</p>
+    <dl className="stats"><div><dt>In your wallet</dt><dd>{formatShort(balance)}</dd></div><div><dt>In jars</dt><dd>{formatShort(saved)}</dd></div><div><dt>Free to save</dt><dd>{formatShort(balance - saved)}</dd></div></dl>
     <div className="jars">
       {jars.map((jar) => {
         const percent = Math.floor((jar.saved * 100) / jar.target);
         return (
-          <article className="jar" key={jar.id}>
-            <h2>{jar.title}</h2>
-            <p><b>{formatShort(jar.saved)}</b> of {formatShort(jar.target)}</p>
+          <article className="panel" key={jar.id}>
+            <header><Badge name="jars" tone="gold" /><h2>{jar.title}</h2><b>{percent}%</b></header>
+            <p><b className="figure">{formatShort(jar.saved)}</b> of {formatShort(jar.target)}</p>
             <progress max={100} value={percent} aria-label={`${jar.title}: ${percent}% saved`} />
             {percent === 100 && <p className="good">You&apos;ve reached your goal.</p>}
             {jar.saved < jar.target && (
@@ -39,7 +41,7 @@ export default async function Jars() {
         );
       })}
       {jars.length < LIMITS.jars && (
-        <article className="jar new">
+        <article className="panel new">
           <h2>{jars.length ? "Start another jar" : "Start your first jar"}</h2>
           <ActionForm action={createJar} button="Create jar">
             <Field label="Saving for" name="title" maxLength={24} required />

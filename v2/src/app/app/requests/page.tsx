@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { approveRequest, askForMoney, cancelRequest, rejectRequest } from "@/app/actions";
 import { ActionForm, AmountField, Field, PinField } from "@/components/form";
+import { Badge } from "@/components/icon";
 import { CategoryPicker, Section } from "@/components/ui";
 import { formatShort } from "@/lib/money";
 import { CATEGORY_NAMES } from "@/lib/rules";
@@ -26,8 +27,8 @@ export default async function Requests() {
         {waiting.map((r) => {
           const capped = children.find((c) => c.id === r.childId)?.caps[r.category] != null;
           return (
-            <article className="request" key={r.id}>
-              <header><h3>{parent ? r.childName : CATEGORY_NAMES[r.category]}</h3><b>{formatShort(r.amount)}</b></header>
+            <article className="panel" key={r.id}>
+              <header><Badge name={r.category} /><h3>{parent ? r.childName : CATEGORY_NAMES[r.category]}</h3><b className="figure">{formatShort(r.amount)}</b></header>
               <p>{r.reason}</p>
               <p className="hint">{parent && `${CATEGORY_NAMES[r.category]}, `}asked on {formatDay(r.createdAt)}</p>
               {parent ? <>
@@ -47,17 +48,17 @@ export default async function Requests() {
       <div>
         {!parent && (
           <Section title="Ask for money">
-            <ActionForm action={askForMoney} button="Send request" busy="Sending…">
+            <div className="panel"><ActionForm action={askForMoney} button="Send request" busy="Sending…">
               <AmountField hint="Up to ₹15,000" />
               <CategoryPicker />
               <Field label="Reason" name="reason" maxLength={50} required />
-            </ActionForm>
+            </ActionForm></div>
           </Section>
         )}
         <Section title="Answered">
           {answered.length === 0 ? <p className="empty">Answered requests will show up here.</p> : (
             <ul className="rows">{answered.map((r) => (
-              <li key={r.id}><div><span><b>{parent ? `${r.childName}: ` : ""}{r.reason}</b><small>{STATUS[r.status]} on {formatDay(r.resolvedAt!)}{r.remark && `. "${r.remark}"`}</small></span><span className="amount">{formatShort(r.amount)}</span></div></li>
+              <li key={r.id}><div><Badge name={r.category} /><span><b>{parent ? `${r.childName}: ` : ""}{r.reason}</b><small>{STATUS[r.status]} on {formatDay(r.resolvedAt!)}{r.remark && `. "${r.remark}"`}</small></span><span className="amount">{formatShort(r.amount)}</span></div></li>
             ))}</ul>
           )}
         </Section>
