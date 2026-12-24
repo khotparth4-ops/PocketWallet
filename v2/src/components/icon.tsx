@@ -20,5 +20,5 @@ const PATHS = {
 } as const;
 export type IconName = keyof typeof PATHS;
 
-export const Icon = ({ name }: { name: IconName }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>;
+export const Icon = ({ name }: { name: IconName }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} pathLength={1} /></svg>;
 export const Badge = ({ name, tone = name }: { name: IconName; tone?: string }) => <span className={`badge ${tone}`}><Icon name={name} /></span>;

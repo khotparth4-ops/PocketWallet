@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CATEGORIES, CATEGORY_NAMES, type Category } from "@/lib/rules";
+import { shake } from "@/lib/shake";
 import { Icon } from "./icon";
 import { PassCard } from "./pass-card";
 import { Limits } from "./ui";
@@ -22,10 +23,12 @@ export function CardDemo() {
   const [spent, setSpent] = useState(START);
   const [last, setLast] = useState<{ blocked: boolean; text: string; note?: string } | null>(null);
 
+  const card = useRef<HTMLDivElement>(null);
   function buy(item: (typeof ITEMS)[number]) {
     const left = LIMIT[item.category] - spent[item.category];
     const name = CATEGORY_NAMES[item.category];
     if (item.price > left) {
+      shake(card.current?.firstElementChild);
       setLast({ blocked: true, text: `${item.name} is blocked.`, note: `Papa gets a message: Aarav tried to spend ${rupees(item.price)}, with ${rupees(left)} left in ${name}.` });
       return;
     }
@@ -40,7 +43,7 @@ export function CardDemo() {
   const limits = Object.fromEntries(CATEGORIES.map((c) => [c, { spent: spent[c] * 100, cap: LIMIT[c] * 100 }])) as Record<Category, { spent: number; cap: number }>;
   return (
     <div className="demo">
-      <div className="demo-card">
+      <div className="demo-card" ref={card}>
         <PassCard kind="student" label="Free to spend" paise={(WALLET - total) * 100} meta={["Aarav Sharma", "Sample card"]}
           back={[["Parent", "Rajesh Sharma"], ["Monthly allowance", "₹4,000"], ["PIN", "Locks after 3 wrong tries"]]} />
         <div className="demo-items" role="group" aria-label="Spend from the sample card">

@@ -3,23 +3,21 @@ import Link from "next/link";
 import { startDemo } from "@/app/actions";
 import { CardDemo } from "@/components/card-demo";
 import { ActionForm } from "@/components/form";
-import { Icon, type IconName } from "@/components/icon";
+import { MonthStory } from "@/components/month-story";
 import { ThemeToggle } from "@/components/theme-picker";
-import { Logo, Meter } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { VaultGrid } from "@/components/vault-grid";
 import { currentUser } from "@/lib/session";
 
-// Date, what happens, and how many of the ten Food segments are left afterwards.
-const MONTH: [string, string, string, number][] = [
-  ["1 Dec", "The allowance arrives", "₹4,000 moves from Papa's wallet to Aarav's by itself.", 10],
-  ["9 Dec", "Aarav pays at the canteen", "He picks Food and enters his PIN.", 9],
-  ["17 Dec", "A dinner is blocked", "It would cross the Food limit, so no money moves and Papa hears about it.", 1],
-  ["18 Dec", "Aarav asks for ₹800", "He says it's for exam week.", 1],
-  ["18 Dec", "Papa says yes", "The money lands at once, and the Food limit goes up for December only.", 5],
-];
-const SIDES: [string, [IconName, string][]][] = [
-  ["Parents decide", [["shield", "How much can go on food, travel and everything else"], ["calendar", "When the allowance goes out"], ["requests", "Yes or no to each request, with the reason in front of them"], ["alerts", "When to hear about a low balance"]]],
-  ["Students keep", [["wallet", "Their own wallet and their own PIN"], ["jars", "Savings jars that hold money back until they open them"], ["receipt", "Private notes on receipts, which parents can't see"], ["ask", "A way to ask for more without an awkward call"]]],
+// Who can do what, as [action, parent, student].
+const WHO: [string, string, string][] = [
+  ["Add money and pay the allowance", "Yes", "No"],
+  ["Set a monthly limit", "Yes", "No"],
+  ["Pay a shop, a friend or a UPI ID", "No", "Yes"],
+  ["See what was spent, and on what", "Yes", "Yes"],
+  ["Put money in a jar or take it out", "No", "Yes"],
+  ["Read private notes on receipts", "Their own", "Their own"],
+  ["Set a new PIN for a child", "Yes", "No"],
 ];
 
 export default async function Landing() {
@@ -38,45 +36,39 @@ export default async function Landing() {
       <main id="main">
         <section className="hero">
           <div>
-            <h1>Family pocket money, with <em>quiet control.</em></h1>
-            <p>Parents add the money and set the limits. Students spend from their own card, and always know what&apos;s left.</p>
+            <h1>Pocket money that knows when to stop</h1>
+            <p>Parents add money and set a limit for food, travel and everything else. Students pay from their own card. When a limit runs out, the payment doesn&apos;t go through.</p>
             <div className="hero-actions">
               <ActionForm action={startDemo} button="Try the demo" busy="Setting up a sample family…" className="inline" />
               <Link className="button quiet" href="/signup">Create a family account</Link>
             </div>
-            <p className="hint">The demo needs no sign-up. It&apos;s a practice app, so no real money moves.</p>
+            <p className="hint">The demo opens a sample family, with no sign-up. No real money moves anywhere in the app.</p>
           </div>
           <VaultGrid />
         </section>
 
         <section>
-          <div className="intro"><h2>One card. Clear limits.</h2><p>This one works. Spend from it and watch the limits run down.</p></div>
+          <div className="intro"><h2>Spend from this card until it says no</h2><p>Start with the pizza. The third one won&apos;t go through.</p></div>
           <CardDemo />
         </section>
 
-        <section className="month">
-          <div className="intro"><h2>One December, start to finish</h2><p>Aarav&apos;s Food limit shrinks, stops a payment, and grows again when Papa says yes.</p></div>
-          <ol>
-            {MONTH.map(([date, title, body, left]) => (
-              <li key={title}><time>{date}</time><div><h3>{title}</h3><p>{body}</p></div>
-                <div role="img" aria-label={`${left} of 10 Food segments left`}><Meter category="food" left={left} cap={10} /></div></li>
-            ))}
-          </ol>
+        <section>
+          <div className="intro"><h2>How one December went</h2></div>
+          <MonthStory />
         </section>
 
-        <section className="sides">
-          {SIDES.map(([title, items]) => (
-            <div key={title}><h2>{title}</h2><ul>{items.map(([icon, text]) => <li key={text}><Icon name={icon} />{text}</li>)}</ul></div>
-          ))}
-        </section>
-
-        <section className="closing">
-          <h2>See it from both sides</h2>
-          <p>Open the sample family as Papa, then switch to Aarav or Diya.</p>
-          <ActionForm action={startDemo} button="Try the demo" busy="Setting up a sample family…" className="inline" />
+        <section>
+          <div className="intro"><h2>Who can do what</h2></div>
+          <table className="who">
+            <thead><tr><td /><th scope="col">Parent</th><th scope="col">Student</th></tr></thead>
+            <tbody>{WHO.map(([what, parent, student]) => <tr key={what}><th scope="row">{what}</th><td data-no={parent === "No" || undefined}>{parent}</td><td data-no={student === "No" || undefined}>{student}</td></tr>)}</tbody>
+          </table>
         </section>
       </main>
-      <footer>PocketWallet is a simulation. No bank or UPI app is contacted.</footer>
+      <footer>
+        <p>PocketWallet is a college project. The money is practice money, and no bank or UPI app is contacted.</p>
+        <nav aria-label="Small print"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+      </footer>
     </div>
   );
 }

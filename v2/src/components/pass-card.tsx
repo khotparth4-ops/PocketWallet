@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatPaise } from "@/lib/money";
+import { formatPaise, formatShort } from "@/lib/money";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Rolls to the new amount when it changes. It never rolls when the page opens, so the balance can be read at once. */
-export function Money({ paise }: { paise: number }) {
+export function Money({ paise, short }: { paise: number; short?: boolean }) {
   const [shown, setShown] = useState(paise);
   const from = useRef(paise);
   useEffect(() => {
@@ -23,10 +23,10 @@ export function Money({ paise }: { paise: number }) {
     frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); setShown(paise); };
   }, [paise]);
-  return <>{formatPaise(shown)}</>;
+  return <>{short ? formatShort(Math.round(shown / 100) * 100) : formatPaise(shown)}</>;
 }
 
-/** The wallet card. The gold engraving catches the light as the pointer moves, and the card turns over for details. */
+/** The wallet card. The gold engraving shifts as the card tilts, and the card turns over for details. */
 export function PassCard({ kind, label, paise, meta, back }: { kind: string; label: string; paise: number; meta: string[]; back: [string, string][] }) {
   const [flipped, setFlipped] = useState(false);
   const card = useRef<HTMLDivElement>(null);

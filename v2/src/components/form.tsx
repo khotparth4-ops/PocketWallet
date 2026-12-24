@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import type { Result } from "@/app/actions";
+import { shake } from "@/lib/shake";
 import { useCloseSheet } from "./sheet";
 import { useToast } from "./toaster";
 
@@ -28,7 +29,7 @@ export function ActionForm({ action, button, busy = "Working…", children, tone
   const errorId = useId();
   const errorBox = useRef<HTMLParagraphElement>(null);
   const ready = useReady();
-  useEffect(() => { if (error) errorBox.current?.scrollIntoView({ block: "nearest" }); }, [error]);
+  useEffect(() => { if (!error) return; errorBox.current?.scrollIntoView({ block: "nearest" }); shake(errorBox.current); }, [error]);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createJar, deleteJar, moveJar } from "@/app/actions";
 import { ActionForm, AmountField, Field } from "@/components/form";
-import { Badge } from "@/components/icon";
+import { JarFill } from "@/components/jar-fill";
 import { formatShort } from "@/lib/money";
 import { LIMITS } from "@/lib/rules";
 import { requireUser } from "@/lib/session";
@@ -23,9 +23,7 @@ export default async function Jars() {
         const percent = Math.floor((jar.saved * 100) / jar.target);
         return (
           <article className="panel" key={jar.id}>
-            <header><Badge name="jars" tone="gold" /><h2>{jar.title}</h2><b>{percent}%</b></header>
-            <p><b className="figure">{formatShort(jar.saved)}</b> of {formatShort(jar.target)}</p>
-            <progress max={100} value={percent} aria-label={`${jar.title}: ${percent}% saved`} />
+            <header className="jar-head"><JarFill percent={percent} id={jar.id} /><div><h2>{jar.title}</h2><p><b className="figure">{formatShort(jar.saved)}</b> of {formatShort(jar.target)}</p><p className="hint">{percent}% saved</p></div></header>
             {percent === 100 && <p className="good">You&apos;ve reached your goal.</p>}
             {jar.saved < jar.target && (
               <ActionForm action={moveJar} hidden={{ jarId: jar.id, direction: "in" }} button="Save" className="form row"><AmountField label="Put in" /></ActionForm>

@@ -30,7 +30,7 @@ export default async function Receipt({ params }: PageProps<"/app/receipt/[no]">
         <p className="total">{formatPaise(txn.amount)}</p>
         {blocked && <p>No money moved.</p>}
         <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <p className="hint">Simulated. No real money moved.</p>
+        <div className="receipt-foot"><p className="hint">Practice money. This is not proof of a real payment.</p><span className="stamp" aria-hidden="true">{blocked ? "Blocked" : "Paid"}</span></div>
       </article></div>
       <PrintButton />
       <ActionForm action={saveNote} hidden={{ txnId: txn.id }} button="Save note" tone="quiet">
